@@ -5,12 +5,16 @@ import '../../../../helpers/themes/themes.dart';
 import '../cards/processes_cards_result.dart';
 
 class ProcessesBannerWarning extends StatelessWidget {
+  final String? title;
+  final String? actionLabel;
   final String message;
   final VoidCallback? onContinue;
 
   const ProcessesBannerWarning({
     super.key,
     required this.message,
+    this.title,
+    this.actionLabel,
     this.onContinue,
   });
 

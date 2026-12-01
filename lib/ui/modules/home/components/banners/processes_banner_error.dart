@@ -38,7 +38,7 @@ class ProcessesBannerError extends StatelessWidget {
                       fontWeight: FontWeight.w500),
                 ),
                 Text(
-                  '$message Lorem ipsum dolor sit amet',
+                  message,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onErrorContainer),
                 ),

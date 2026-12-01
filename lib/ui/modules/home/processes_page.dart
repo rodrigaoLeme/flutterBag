@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/entities/process_enums.dart';
 import '../../../domain/entities/scholarship_entity.dart';
 import '../../components/components.dart';
 import '../../helpers/themes/themes.dart';
@@ -111,10 +110,9 @@ class _ProcessesPageState extends State<ProcessesPage> {
         yearSelected: _selectedYear,
       );
     }
-    //TODO: dependendo do retorno exibe telas diferentes
+
     return ProcessesCurrentPage(
       yearSelected: _selectedYear,
-      processesBanner: ProcessesBanner.warning,
       scholarships: _scholarships,
       onRefresh: () {
         widget.presenter.onYearSelected(_selectedYear);

@@ -23,6 +23,8 @@ class ProcessCardCurrent extends StatelessWidget {
   final List<StudentsEntity> candidates;
   final ProcessesBanner processesBanner;
   final String warningMessage;
+  final String? bannerTitle;
+  final String? bannerActionLabel;
   final VoidCallback? onDetail;
   final VoidCallback? onContinue;
 
@@ -37,6 +39,8 @@ class ProcessCardCurrent extends StatelessWidget {
     required this.candidates,
     required this.processesBanner,
     required this.warningMessage,
+    this.bannerTitle,
+    this.bannerActionLabel,
     this.onDetail,
     this.onContinue,
   });
@@ -57,6 +61,8 @@ class ProcessCardCurrent extends StatelessWidget {
         children: [
           if (processesBanner == ProcessesBanner.warning)
             ProcessesBannerWarning(
+              title: bannerTitle,
+              actionLabel: bannerActionLabel,
               message: warningMessage,
               onContinue: onContinue,
             ),

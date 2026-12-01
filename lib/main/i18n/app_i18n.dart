@@ -185,6 +185,11 @@ abstract class AppI18n {
   String get processCardParticipatingEducationalUnits;
   String get processCardDetaiButton;
   String get processCardApplyForAScholarshipButton;
+  String get processCardCanceled;
+  String processCardCanceledOn(String date);
+  String get resendAction;
+  String get processCardBannerResendTitle;
+  String processCardBannerResendCount(int count);
 
   // Process Card Banners
   String get processCardBannerRegisterEnd;

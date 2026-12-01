@@ -641,10 +641,6 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
     return '$day/$month/${deadline.year}';
   }
 
-  void _sendAllDocuments() {
-    // TODO: integrar envio de documentos com API
-  }
-
   Future<void> _confirmDocumentsBack() async {
     final i18n = AppI18n.current;
 
@@ -1069,8 +1065,8 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
         return _expensesStepKey.currentState?.canAdvanceCurrentSubStep() ??
             false;
       case 4:
-        final candidates = _candidateStepKey.currentState?.candidates ??
-            _registeredCandidates;
+        final candidates =
+            _candidateStepKey.currentState?.candidates ?? _registeredCandidates;
         return candidates.isNotEmpty;
       default:
         return true;

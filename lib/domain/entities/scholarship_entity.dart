@@ -29,6 +29,7 @@ class ScholarshipEntity {
   final String? timeZone;
   final ScholarshipProcessPeriodEntity? processPeriod;
   final AuthorizationCapabilitiesEntity? authorizationCapabilities;
+  final int? pendingDocumentsCount;
 
   const ScholarshipEntity({
     required this.id,
@@ -55,6 +56,7 @@ class ScholarshipEntity {
     this.timeZone,
     this.processPeriod,
     this.authorizationCapabilities,
+    this.pendingDocumentsCount,
   });
 
   static bool _hasDate(DateTime? date) => date != null && date.year > 1;

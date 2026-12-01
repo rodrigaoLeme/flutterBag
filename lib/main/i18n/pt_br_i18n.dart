@@ -711,6 +711,22 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
   @override
   String get processCardApplyForAScholarshipButton => 'Solicitar Bolsa';
 
+  @override
+  String get processCardCanceled => 'Inscrição cancelada';
+
+  @override
+  String processCardCanceledOn(String date) => 'Inscrição cancelada em $date';
+
+  @override
+  String get resendAction => 'Reenviar';
+
+  @override
+  String get processCardBannerResendTitle => 'Reenvie documentos';
+
+  @override
+  String processCardBannerResendCount(int count) =>
+      count == 1 ? 'Reenvie 1 Documento' : 'Reenvie $count Documentos';
+
   /// ------------------- Process Card Banners  -------------------
 
   @override

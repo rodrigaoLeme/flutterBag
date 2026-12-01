@@ -96,6 +96,7 @@ class RemoteScholarshipModel {
       timeZone: json['timeZone'] as String?,
       processPeriod: processPeriod,
       authorizationCapabilities: authCaps,
+      pendingDocumentsCount: _parseInt(json['pendingDocumentsCount']),
     );
   }
 }
