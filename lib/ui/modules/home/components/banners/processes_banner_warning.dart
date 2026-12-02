@@ -39,7 +39,7 @@ class ProcessesBannerWarning extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  appStrings.processCardBannerRegisterEnd,
+                  title ?? appStrings.processCardBannerRegisterEnd,
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 Text(
@@ -61,7 +61,7 @@ class ProcessesBannerWarning extends StatelessWidget {
               minimumSize: const Size(88, 40),
             ),
             child: Text(
-              appStrings.continueAction,
+              actionLabel ?? appStrings.continueAction,
               style: Theme.of(context)
                   .textTheme
                   .labelLarge!

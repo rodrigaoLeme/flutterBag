@@ -59,7 +59,9 @@ class ProcessesCurrentPage extends StatelessWidget {
                 warningMessage: _bannerMessage(scholarship),
                 bannerTitle: _bannerTitle(scholarship),
                 bannerActionLabel: isResend ? appStrings.resendAction : null,
-                onContinue: () => _onContinue(context, scholarship),
+                onContinue: isResend
+                    ? () => _onResend(context, scholarship)
+                    : () => _onContinue(context, scholarship),
                 onDetail: () => Navigator.of(context)
                     .push(
                   MaterialPageRoute(
