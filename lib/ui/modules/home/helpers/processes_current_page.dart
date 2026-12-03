@@ -7,7 +7,9 @@ import '../../../../main/factories/pages/new_scholarship/new_scholarship_page_fa
 import '../../../../main/factories/pages/renewal/renewal_scholarship_page_factory.dart';
 import '../../../../main/i18n/app_i18n.dart';
 import '../../../components/components.dart';
+import '../../../helpers/themes/app_colors.dart';
 import '../../new_request/new_scholarship_request_page.dart';
+import '../../resend/resend_documents_page.dart';
 import '../components/cards/processes_cards_current.dart';
 import '../process_detail_page.dart';
 
@@ -125,7 +127,9 @@ class ProcessesCurrentPage extends StatelessWidget {
 
   ProcessesBanner _bannerFor(ScholarshipEntity s) {
     if (_isCanceled(s)) return ProcessesBanner.error;
-    return ProcessesBanner.warning;
+    if (_isResend(s)) return ProcessesBanner.warning;
+    if (_canContinueRegistration(s)) return ProcessesBanner.warning;
+    return ProcessesBanner.none;
   }
 
   String _bannerMessage(ScholarshipEntity s) {
@@ -162,6 +166,19 @@ class ProcessesCurrentPage extends StatelessWidget {
         : i18n.processCardBannerResendCount(count);
   }
 
+  bool _canContinueRegistration(ScholarshipEntity s) {
+    if (!s.canContinue) return false;
+
+    switch (s.status) {
+      case ApplicantScholarshipStatus.registrationInProgress:
+      case ApplicantScholarshipStatus.sendingDocuments:
+        // case ApplicantScholarshipStatus.registrationCompleted: // validar
+        return true;
+      default:
+        return false;
+    }
+  }
+
   void _onContinue(BuildContext context, ScholarshipEntity scholarship) {
     Navigator.of(context)
         .push(
@@ -181,7 +198,24 @@ class ProcessesCurrentPage extends StatelessWidget {
   }
 
   void _onResend(BuildContext context, ScholarshipEntity scholarship) {
-    // TODO(resend): abrir o fluxo de reenvio dos comprovantes recusados.
+    final stage = scholarship.relevantStage;
+    if (stage != null && !stage.canPerform) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(stage.blockMessage ?? AppI18n.current.errorUnexpected),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            builder: (_) => ResendDocumentsPage(scholarshipId: scholarship.id),
+          ),
+        )
+        .then((_) => onRefresh?.call());
   }
 
   ProcessSteps _mapStep(int? completedStep) {

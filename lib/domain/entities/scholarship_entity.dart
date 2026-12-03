@@ -69,11 +69,15 @@ class ScholarshipEntity {
       declassificationType != 0;
 
   // Stage relevante baseado no completedStep
-  AuthorizationStageEntity? get relevantStage =>
-      authorizationCapabilities?.stageFor(
-        completedStep,
-        registrationCompletedOnUtc,
-      );
+  AuthorizationStageEntity? get relevantStage {
+    if (status == ApplicantScholarshipStatus.pendingDocuments) {
+      return authorizationCapabilities?.resendStage;
+    }
+    return authorizationCapabilities?.stageFor(
+      completedStep,
+      registrationCompletedOnUtc,
+    );
+  }
 
   // Data do banner — effectiveDeadline do stage relevante
   DateTime? get bannerDeadline => relevantStage?.effectiveDeadline;

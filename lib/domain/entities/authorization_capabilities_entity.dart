@@ -36,4 +36,23 @@ class AuthorizationCapabilitiesEntity {
       return null;
     }
   }
+
+  AuthorizationStageEntity? get resendStage {
+    final candidates =
+        stages.where((s) => s.stage == 4 || s.stage == 5).toList();
+    if (candidates.isEmpty) return null;
+
+    final open = candidates.where((s) => s.canPerform).toList();
+    final pool = open.isNotEmpty ? open : candidates;
+
+    pool.sort((a, b) {
+      final da = a.effectiveDeadline;
+      final db = b.effectiveDeadline;
+      if (da == null && db == null) return 0;
+      if (da == null) return 1;
+      if (db == null) return -1;
+      return da.compareTo(db);
+    });
+    return pool.first;
+  }
 }

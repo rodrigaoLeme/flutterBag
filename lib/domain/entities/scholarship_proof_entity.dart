@@ -1,5 +1,6 @@
 import 'enrollment_enums.dart';
 import 'proof_document_entity.dart';
+import 'proof_review_enums.dart';
 
 class ScholarshipProofEntity {
   final String id;
@@ -44,6 +45,14 @@ class ScholarshipProofEntity {
 
   bool get needsReview =>
       scholarshipProofDocuments.any((d) => d.lastReviewInvalid);
+
+  ScholarshipProofReviewStatus? get review =>
+      ScholarshipProofReviewStatus.fromValue(reviewStatus);
+
+  List<ProofDocumentEntity> get slotsToResend =>
+      scholarshipProofDocuments.where((d) => d.needsResend).toList();
+
+  bool get needsResend => slotsToResend.isNotEmpty;
 
   factory ScholarshipProofEntity.fromJson(Map<String, dynamic> json) =>
       ScholarshipProofEntity(

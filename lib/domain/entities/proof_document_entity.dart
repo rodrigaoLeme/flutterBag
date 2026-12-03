@@ -33,6 +33,8 @@ class ProofDocumentEntity {
 
   bool get needsReview => lastReviewInvalid;
 
+  bool get needsResend => lastReviewInvalid || (isComplementary && !hasFile);
+
   ProofDocumentOptionEntity? get autoSelectedOption =>
       options.length == 1 ? options.first : null;
 

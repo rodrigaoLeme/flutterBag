@@ -18,6 +18,11 @@ class DocumentProofSlotsPage extends StatefulWidget {
   final Future<List<DocumentProofPreviewResult>> Function() onPickFiles;
   final Future<bool> Function(
       String proofDocumentId, ProofSlotSubmission submission) onUploadSlot;
+  final bool Function(ProofDocumentEntity slot)? isSlotResent;
+  final Future<void> Function(
+    ScholarshipProofEntity proof,
+    ProofDocumentEntity slot,
+  )? onOpenSlot;
 
   const DocumentProofSlotsPage({
     super.key,
@@ -27,6 +32,8 @@ class DocumentProofSlotsPage extends StatefulWidget {
     required this.refresh,
     required this.onPickFiles,
     required this.onUploadSlot,
+    this.isSlotResent,
+    this.onOpenSlot,
   });
 
   @override
@@ -38,17 +45,22 @@ class _DocumentProofSlotsPageState extends State<DocumentProofSlotsPage> {
     ScholarshipProofEntity proof,
     ProofDocumentEntity slot,
   ) async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => DocumentProofSendPage(
-          proof: proof,
-          scholarshipId: widget.scholarshipId,
-          slot: slot,
-          onPickFiles: widget.onPickFiles,
-          onUploadSlot: widget.onUploadSlot,
+    final override = widget.onOpenSlot;
+    if (override != null) {
+      await override(proof, slot);
+    } else {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => DocumentProofSendPage(
+            proof: proof,
+            scholarshipId: widget.scholarshipId,
+            slot: slot,
+            onPickFiles: widget.onPickFiles,
+            onUploadSlot: widget.onUploadSlot,
+          ),
         ),
-      ),
-    );
+      );
+    }
     if (!mounted) return;
     await widget.refresh();
     if (mounted) setState(() {});
@@ -87,11 +99,20 @@ class _DocumentProofSlotsPageState extends State<DocumentProofSlotsPage> {
             ProofGuidance(markdown: proof.guidanceMarkdown),
             const SizedBox(height: 24),
             for (final slot in proof.scholarshipProofDocuments) ...[
-              _SlotRow(
-                title: slot.displayName(i18n.documentTypeChoice),
-                slot: slot,
-                onTap: () => _openSlot(proof, slot),
-              ),
+              Builder(builder: (_) {
+                final resent = widget.isSlotResent;
+                final isComplete = resent != null ? resent(slot) : slot.hasFile;
+                final needsReview =
+                    resent != null ? !isComplete : slot.lastReviewInvalid;
+
+                return _SlotRow(
+                  title: slot.displayName(i18n.documentTypeChoice),
+                  slot: slot,
+                  isComplete: isComplete,
+                  needsReview: needsReview,
+                  onTap: () => _openSlot(proof, slot),
+                );
+              }),
               const Divider(height: 1),
             ],
           ],
@@ -104,24 +125,28 @@ class _DocumentProofSlotsPageState extends State<DocumentProofSlotsPage> {
 class _SlotRow extends StatelessWidget {
   final String title;
   final ProofDocumentEntity slot;
+  final bool isComplete;
+  final bool needsReview;
   final VoidCallback onTap;
 
   const _SlotRow({
     required this.title,
     required this.slot,
+    required this.isComplete,
+    required this.needsReview,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final needsReview = slot.lastReviewInvalid;
-
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
-      leading: (needsReview || slot.hasFile)
+      leading: (needsReview || isComplete)
           ? EbolsaCheckProofsIcons(
-              needsReview: needsReview, isComplete: slot.hasFile)
+              needsReview: needsReview,
+              isComplete: slot.hasFile,
+            )
           : null,
       title: Text(title, style: AppTextStyles.bodyLarge),
       subtitle: (slot.hasFile && (slot.filename?.isNotEmpty ?? false))

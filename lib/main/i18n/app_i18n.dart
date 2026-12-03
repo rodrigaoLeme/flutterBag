@@ -710,4 +710,14 @@ abstract class AppI18n {
   String get concludeAction;
   String get answerYes;
   String get answerNo;
+
+  // reenvio
+  String get resendReasonFallbackTitle;
+  String get resendReasonReadMore;
+  String get resendReasonReadLess;
+  String get resendPageTitle;
+  String get resendPageSubtitle;
+  String get resendGroupSubtitle;
+  String get resendAllAction;
+  String get resendRetryAction;
 }

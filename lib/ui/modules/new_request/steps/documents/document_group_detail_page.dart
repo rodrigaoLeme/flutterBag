@@ -1,9 +1,6 @@
-import 'package:cunning_document_scanner/cunning_document_scanner.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../../domain/entities/proof_slot_submission.dart';
 import '../../../../../domain/entities/scholarship_proof_entity.dart';
@@ -19,6 +16,7 @@ import 'document_group_item.dart';
 import 'document_proof_preview_page.dart';
 import 'document_proof_send_page.dart';
 import 'document_proof_slots_page.dart';
+import 'proof_file_picker.dart';
 
 class DocumentGroupDetailPage extends StatefulWidget {
   final List<DocumentGroupItem> groups;
@@ -139,139 +137,8 @@ class _DocumentGroupDetailPageState extends State<DocumentGroupDetailPage> {
     };
   }
 
-  Future<List<DocumentProofPreviewResult>> _pickFiles() async {
-    final source = await _showPickSourceSheet();
-    if (source == null || !mounted) return const [];
-    switch (source) {
-      case _ProofPickSource.camera:
-        return _pickFromCamera();
-      case _ProofPickSource.gallery:
-        return _pickFromGallery();
-      case _ProofPickSource.documents:
-        return _pickFromDocuments();
-    }
-  }
-
-  Future<_ProofPickSource?> _showPickSourceSheet() {
-    final i18n = AppI18n.current;
-
-    return showModalBottomSheet<_ProofPickSource>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.outline,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PickSourceCard(
-                        icon: AppIcons.cameraIcon,
-                        label: i18n.documentProofTakePhoto,
-                        onTap: () =>
-                            Navigator.of(ctx).pop(_ProofPickSource.camera),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _PickSourceCard(
-                        icon: AppIcons.imageIcon,
-                        label: i18n.documentProofSelectImage,
-                        onTap: () =>
-                            Navigator.of(ctx).pop(_ProofPickSource.gallery),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _PickSourceCard(
-                        icon: AppIcons.pdfFileIcon,
-                        label: i18n.documentProofSelectDocument,
-                        onTap: () =>
-                            Navigator.of(ctx).pop(_ProofPickSource.documents),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<List<DocumentProofPreviewResult>> _pickFromCamera() async {
-    final status = await Permission.camera.request();
-    if (!status.isGranted) return const [];
-    try {
-      final pictures =
-          await _withLoader(() => CunningDocumentScanner.getPictures());
-      if (pictures == null) return const [];
-      return [
-        for (final p in pictures)
-          DocumentProofPreviewResult(fileName: p.split('/').last, filePath: p),
-      ];
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<List<DocumentProofPreviewResult>> _pickFromGallery() async {
-    final result = await _withLoader(() => FilePicker.pickFiles(
-          type: FileType.image,
-          allowMultiple: true,
-        ));
-    if (result == null) return const [];
-    return [
-      for (final f in result.files)
-        DocumentProofPreviewResult(fileName: f.name, filePath: f.path),
-    ];
-  }
-
-  Future<List<DocumentProofPreviewResult>> _pickFromDocuments() async {
-    final result = await _withLoader(() => FilePicker.pickFiles(
-          type: FileType.custom,
-          allowedExtensions: const ['pdf'],
-          allowMultiple: true,
-        ));
-    if (result == null) return const [];
-    return [
-      for (final f in result.files)
-        DocumentProofPreviewResult(fileName: f.name, filePath: f.path),
-    ];
-  }
-
-  Future<T> _withLoader<T>(Future<T> Function() action) async {
-    final navigator = Navigator.of(context, rootNavigator: true);
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const PopScope(
-        canPop: false,
-        child: Center(child: CircularProgressIndicator()),
-      ),
-    );
-    try {
-      return await action();
-    } finally {
-      navigator.pop();
-    }
-  }
+  Future<List<DocumentProofPreviewResult>> _pickFiles() =>
+      ProofFilePicker.pick(context);
 
   Future<bool> _uploadSlot(
     String proofDocumentId,
@@ -488,59 +355,3 @@ class _DocumentRequirementRow extends StatelessWidget {
     );
   }
 }
-
-class _PickSourceCard extends StatelessWidget {
-  final String icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _PickSourceCard({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.backgroundLight,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: AppColors.primaryOutline,
-          width: 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgPicture.asset(
-                icon,
-                width: 24,
-                height: 24,
-                color: AppColors.onSurface,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                label,
-                textAlign: TextAlign.left,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-enum _ProofPickSource { camera, gallery, documents }

@@ -76,6 +76,7 @@ enum ProcessesBanner {
   warning,
   pending,
   error,
+  none,
 }
 
 enum ResultStatus {

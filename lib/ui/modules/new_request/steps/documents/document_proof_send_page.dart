@@ -6,6 +6,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../../../domain/entities/proof_attachment_entity.dart';
 import '../../../../../domain/entities/proof_document_entity.dart';
 import '../../../../../domain/entities/proof_document_option_entity.dart';
+import '../../../../../domain/entities/proof_document_review_entity.dart';
 import '../../../../../domain/entities/proof_slot_submission.dart';
 import '../../../../../domain/entities/scholarship_proof_entity.dart';
 import '../../../../../domain/usecases/documents/upload_proof_document_usecase.dart';
@@ -14,6 +15,7 @@ import '../../../../../main/i18n/app_i18n.dart';
 import '../../../../../share/utils/pdf_inspector.dart';
 import '../../../../components/components.dart';
 import '../../../../helpers/themes/themes.dart';
+import '../../../resend/widgets/proof_review_reason_card.dart';
 import 'declaration_template_page.dart';
 import 'document_proof_preview_page.dart';
 import 'proof_document_file_page.dart';
@@ -26,6 +28,7 @@ class DocumentProofSendPage extends StatefulWidget {
   final Future<List<DocumentProofPreviewResult>> Function() onPickFiles;
   final Future<bool> Function(
       String proofDocumentId, ProofSlotSubmission submission) onUploadSlot;
+  final ProofDocumentReviewEntity? review;
 
   const DocumentProofSendPage({
     super.key,
@@ -34,6 +37,7 @@ class DocumentProofSendPage extends StatefulWidget {
     required this.scholarshipId,
     required this.onPickFiles,
     required this.onUploadSlot,
+    this.review,
   });
 
   @override
@@ -510,6 +514,10 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
                       children: [
                         _buildHeader(),
                         SizedBox(height: 24),
+                        if (widget.review != null) ...[
+                          ProofReviewReasonCard(review: widget.review!),
+                          const SizedBox(height: 16),
+                        ],
                         for (final slot in _slots) ...[
                           if (_isViewingExisting(slot))
                             _buildCurrentFile(slot)

@@ -2176,4 +2176,31 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
 
   @override
   String get profileChangePasswordConfirmNewPassword => 'Confirme nova senha';
+
+  /// ------------------- Reenvio -------------------
+  @override
+  String get resendReasonFallbackTitle => 'Motivo do reenvio';
+
+  @override
+  String get resendReasonReadMore => 'ler mais';
+
+  @override
+  String get resendReasonReadLess => 'ler menos';
+
+  @override
+  String get resendPageTitle => 'Reenvio de Documentos';
+
+  @override
+  String get resendPageSubtitle =>
+      'Reenvie os documentos gerais da família e os documentos específicos de cada membro individualmente';
+
+  @override
+  String get resendGroupSubtitle =>
+      'Segue abaixo a lista de documentos necessários:';
+
+  @override
+  String get resendAllAction => 'Reenviar todos os documentos';
+
+  @override
+  String get resendRetryAction => 'Tentar novamente';
 }
