@@ -40,3 +40,20 @@ enum DocumentInvalidReason {
     }
   }
 }
+
+enum DocumentUploadMode {
+  replace(0),
+  append(1);
+
+  const DocumentUploadMode(this.value);
+  final int value;
+
+  static DocumentUploadMode? fromValue(int? value) {
+    if (value == null) return null;
+    try {
+      return DocumentUploadMode.values.firstWhere((e) => e.value == value);
+    } catch (_) {
+      return null;
+    }
+  }
+}

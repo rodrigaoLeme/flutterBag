@@ -8,6 +8,7 @@ class UploadProofDocumentParams {
   final ProofAttachments attachments;
   final String? reviewId;
   final String? senderObservation;
+  final int? uploadMode;
 
   const UploadProofDocumentParams({
     required this.scholarshipId,
@@ -17,6 +18,7 @@ class UploadProofDocumentParams {
     required this.attachments,
     this.reviewId,
     this.senderObservation,
+    this.uploadMode,
   });
 }
 

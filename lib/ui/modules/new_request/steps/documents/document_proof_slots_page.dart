@@ -145,7 +145,7 @@ class _SlotRow extends StatelessWidget {
       leading: (needsReview || isComplete)
           ? EbolsaCheckProofsIcons(
               needsReview: needsReview,
-              isComplete: slot.hasFile,
+              isComplete: isComplete,
             )
           : null,
       title: Text(title, style: AppTextStyles.bodyLarge),
