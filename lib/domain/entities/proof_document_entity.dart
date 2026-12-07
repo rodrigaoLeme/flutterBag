@@ -13,6 +13,7 @@ class ProofDocumentEntity {
   final bool lastReviewInvalid;
   final bool isComplementary;
   final List<ProofDocumentOptionEntity> options;
+  final bool resend;
 
   const ProofDocumentEntity({
     required this.id,
@@ -27,13 +28,15 @@ class ProofDocumentEntity {
     required this.lastReviewInvalid,
     required this.isComplementary,
     this.options = const [],
+    this.resend = false,
   });
 
   bool get isComplete => hasFile;
 
   bool get needsReview => lastReviewInvalid;
 
-  bool get needsResend => lastReviewInvalid || (isComplementary && !hasFile);
+  bool get needsResend =>
+      lastReviewInvalid || resend || (isComplementary && !hasFile);
 
   ProofDocumentOptionEntity? get autoSelectedOption =>
       options.length == 1 ? options.first : null;
@@ -64,5 +67,6 @@ class ProofDocumentEntity {
                     Map<String, dynamic>.from(e as Map)))
                 .toList() ??
             [],
+        resend: json['resend'] as bool? ?? false,
       );
 }

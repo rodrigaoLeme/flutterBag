@@ -58,6 +58,8 @@ class RemoteUploadProofDocumentUsecase implements UploadProofDocumentUsecase {
           if (params.reviewId != null) MapEntry('reviewId', params.reviewId!),
           if (params.senderObservation?.isNotEmpty ?? false)
             MapEntry('senderObservation', params.senderObservation!),
+          if (params.uploadMode != null)
+            MapEntry('uploadMode', params.uploadMode.toString()),
           for (final p in passwords) MapEntry('pdfPasswords', p),
         ],
         files: files,
@@ -169,6 +171,18 @@ class RemoteUploadProofDocumentUsecase implements UploadProofDocumentUsecase {
       case 'Scholarship.Declassified':
         return const UploadProofDocumentException(
           'Inscrição desclassificada. Não é possível enviar documentos.',
+        );
+      case 'ScholarshipProofDocument.AppendNotAllowed':
+        return const UploadProofDocumentException(
+          'Este documento não aceita anexar páginas. Substitua o arquivo.',
+        );
+      case 'ScholarshipProofDocument.AppendDocumentTypeMismatch':
+        return const UploadProofDocumentException(
+          'O tipo do documento deve ser o mesmo do arquivo atual.',
+        );
+      case 'ScholarshipProofDocument.ReviewNotFound':
+        return const UploadProofDocumentException(
+          'Não encontramos a revisão deste documento. Atualize a lista e tente novamente.',
         );
       default:
         return UploadProofDocumentException(

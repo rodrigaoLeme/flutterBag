@@ -7,6 +7,7 @@ import '../../../../../domain/entities/proof_attachment_entity.dart';
 import '../../../../../domain/entities/proof_document_entity.dart';
 import '../../../../../domain/entities/proof_document_option_entity.dart';
 import '../../../../../domain/entities/proof_document_review_entity.dart';
+import '../../../../../domain/entities/proof_review_enums.dart';
 import '../../../../../domain/entities/proof_slot_submission.dart';
 import '../../../../../domain/entities/scholarship_proof_entity.dart';
 import '../../../../../domain/usecases/documents/upload_proof_document_usecase.dart';
@@ -57,6 +58,43 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
 
   List<ProofDocumentEntity> get _slots => [widget.slot];
 
+  DocumentUploadMode _uploadMode = DocumentUploadMode.replace;
+
+  bool get _canAppend => widget.review?.canAppendPages ?? false;
+
+  void _startMode(DocumentUploadMode mode) => setState(() {
+        _uploadMode = mode;
+        _isReplacing = true;
+      });
+
+  Future<void> _changeMode() async {
+    final slotId = widget.slot.id;
+    final hasFiles = _attachments[slotId]?.isNotEmpty ?? false;
+    if (hasFiles) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Alterar opção?'),
+          content: const Text('Os arquivos selecionados serão descartados.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancelar')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Alterar')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    setState(() {
+      _attachments.remove(slotId);
+      _uploadMode = DocumentUploadMode.replace;
+      _isReplacing = false; // volta para a visualização
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +142,7 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
               documentId: _selectedOptions[slot.id]!.documentId,
               acceptTerm: _acceptedTerms.contains(slot.id),
               attachments: _attachments[slot.id]!,
+              mode: _uploadMode,
             ),
       };
 
@@ -387,7 +426,13 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (slot.options.length > 1) ...[
+        if (widget.slot.hasFile && _isReplacing)
+          _ModeBanner(
+            appending: _uploadMode == DocumentUploadMode.append,
+            onChange: _changeMode,
+          ),
+        if (slot.options.length > 1 &&
+            _uploadMode != DocumentUploadMode.append) ...[
           _OptionSelectorField(
             label: i18n.documentTypeSelectorTitle,
             value: option?.name,
@@ -533,6 +578,28 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
                   padding: const EdgeInsets.all(16),
                   child: Builder(builder: (_) {
                     final viewing = _isViewingExisting(widget.slot);
+                    if (viewing && _canAppend) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          EbolsaButton(
+                            onPressed: () =>
+                                _startMode(DocumentUploadMode.replace),
+                            label: 'Substituir arquivo',
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  _startMode(DocumentUploadMode.append),
+                              child: const Text('Anexar páginas'),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    final appending = _uploadMode == DocumentUploadMode.append;
                     return EbolsaButton(
                       onPressed: viewing
                           ? () => setState(() => _isReplacing = true)
@@ -541,7 +608,9 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
                               : null),
                       label: viewing
                           ? i18n.documentReplaceAction
-                          : i18n.documentSendAction,
+                          : (appending
+                              ? 'Anexar páginas'
+                              : i18n.documentSendAction),
                     );
                   }),
                 ),
@@ -556,6 +625,37 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ModeBanner extends StatelessWidget {
+  final bool appending;
+  final VoidCallback onChange;
+  const _ModeBanner({required this.appending, required this.onChange});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.lightSurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              appending
+                  ? 'Anexando páginas ao arquivo atual'
+                  : 'Substituindo o arquivo atual',
+              style: AppTextStyles.bodyMedium,
+            ),
+          ),
+          TextButton(onPressed: onChange, child: const Text('Alterar')),
+        ],
       ),
     );
   }

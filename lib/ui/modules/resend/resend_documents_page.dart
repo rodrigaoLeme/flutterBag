@@ -84,7 +84,7 @@ class _ResendDocumentsPageState extends State<ResendDocumentsPage> {
     if (_resentSlotIds.contains(slotId)) return true;
     for (final proof in _proofs) {
       for (final slot in proof.scholarshipProofDocuments) {
-        if (slot.id == slotId) return !slot.needsResend;
+        if (slot.id == slotId) return slot.resend || !slot.needsResend;
       }
     }
     return true;
@@ -205,6 +205,7 @@ class _ResendDocumentsPageState extends State<ResendDocumentsPage> {
       acceptTerm: submission.acceptTerm,
       attachments: submission.attachments,
       reviewId: reviewId,
+      uploadMode: submission.mode.value,
     ));
     _resentSlotIds.add(proofDocumentId);
     return result.archived;

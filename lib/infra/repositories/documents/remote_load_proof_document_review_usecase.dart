@@ -28,6 +28,7 @@ class RemoteLoadProofDocumentReviewUsecase
 
       return ProofDocumentReviewEntity.fromJson(
         Map<String, dynamic>.from(reviews.first as Map),
+        canAppendPages: json['canAppendPages'] == true,
       );
     } on ApiException catch (e) {
       throw LoadProofDocumentReviewException(
