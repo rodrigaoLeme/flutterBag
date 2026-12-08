@@ -11,6 +11,8 @@ class ProcessCardsTermsAndNotices extends StatelessWidget {
   final String announcementDate;
   final String announcementLevel;
   final String announcementFileId;
+  final bool isEdital;
+  final VoidCallback? onViewNotice;
 
   const ProcessCardsTermsAndNotices({
     super.key,
@@ -18,40 +20,45 @@ class ProcessCardsTermsAndNotices extends StatelessWidget {
     required this.announcementDate,
     required this.announcementLevel,
     required this.announcementFileId,
+    this.isEdital = true,
+    this.onViewNotice,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 40),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.borderLight,
+          color: AppColors.primaryOutline,
           width: 1,
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-            child: Center(
-              child: Text(
-                announcementTitle,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
+            child: Text(
+              announcementTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
             ),
           ),
           const Divider(
             height: 1,
+            thickness: 1,
+            color: AppColors.dividerLight,
             endIndent: 16,
             indent: 16,
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 32, right: 32, top: 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -59,7 +66,7 @@ class ProcessCardsTermsAndNotices extends StatelessWidget {
                   label: appStrings.noticesTermsPublishedAtLabel,
                   value: announcementDate,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _InfoRow(
                   label: appStrings.noticesTermsLevelLabel,
                   value: announcementLevel,
@@ -67,19 +74,21 @@ class ProcessCardsTermsAndNotices extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
           const Divider(
             height: 1,
+            thickness: 1,
+            color: AppColors.dividerLight,
             endIndent: 16,
             indent: 16,
           ),
-          const SizedBox(height: 8),
           Center(
             child: EbolsaTextButton(
-                onPressed: () {},
-                label: appStrings.noticesTermsViewNoticeAction),
+              onPressed: onViewNotice,
+              label: isEdital
+                  ? appStrings.noticesTermsViewNoticeAction
+                  : appStrings.noticesTermsViewAdditiveTermAction,
+            ),
           ),
-          const SizedBox(height: 11),
         ],
       ),
     );
@@ -100,13 +109,14 @@ class _InfoRow extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondaryLight,
+                color: AppColors.onSurfaceVariant,
               ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.onSurfaceHigh,
                 fontWeight: FontWeight.w500,
               ),
         ),

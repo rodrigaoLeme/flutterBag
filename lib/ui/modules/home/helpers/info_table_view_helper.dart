@@ -94,11 +94,12 @@ class DetailNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      minTileHeight: 56,
       leading: SvgPicture.asset(
         icon,
-        width: 18,
-        height: 18,
+        width: 20,
+        height: 20,
         color:
             (!dangerZone) ? AppColors.surfaceColor : AppColors.errorContainer,
       ),

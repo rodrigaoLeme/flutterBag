@@ -1,4 +1,5 @@
 import 'announcement_enums.dart';
+import 'process_enums.dart';
 
 class CandidateEntity {
   final String? id;
@@ -13,6 +14,11 @@ class CandidateEntity {
   final int? educationLevel;
   final int? scholarshipType;
   final bool? highSchoolScholarshipHolder;
+  final int? resultStatus;
+  final int? registrationStatus;
+  final String? processCode;
+  final DateTime? enrollmentDeadline;
+  final ConcessionTermStatus? concessionTerm;
 
   const CandidateEntity({
     this.id,
@@ -27,6 +33,11 @@ class CandidateEntity {
     this.educationLevel,
     this.scholarshipType,
     this.highSchoolScholarshipHolder,
+    this.resultStatus,
+    this.registrationStatus,
+    this.processCode,
+    this.enrollmentDeadline,
+    this.concessionTerm,
   });
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +53,11 @@ class CandidateEntity {
         'educationLevel': educationLevel,
         'scholarshipType': scholarshipType,
         'highSchoolScholarshipHolder': highSchoolScholarshipHolder,
+        'resultStatus': resultStatus,
+        'registrationStatus': registrationStatus,
+        'processCode': processCode,
+        'enrollmentDeadline': enrollmentDeadline?.toIso8601String(),
+        'concessionTerm': concessionTerm?.name,
       };
 
   Map<String, dynamic> toStudentRequestBody({int? educationLevel}) {
@@ -103,12 +119,19 @@ class CandidateEntity {
         'educationLevel': educationLevel,
         'scholarshipType': scholarshipType,
         'highSchoolScholarshipHolder': highSchoolScholarshipHolder,
+        'resultStatus': resultStatus,
+        'registrationStatus': registrationStatus,
+        'processCode': processCode,
+        'enrollmentDeadline': enrollmentDeadline?.toIso8601String(),
+        'concessionTerm': concessionTerm?.name,
       };
 
   factory CandidateEntity.fromUiMap(Map<String, dynamic> map) =>
       CandidateEntity.fromJson(map);
 
   factory CandidateEntity.fromJson(Map<String, dynamic> json) {
+    final source = _withNestedStudent(json);
+
     String? nestedId(dynamic value) {
       if (value is Map) return _asString(value['id']);
       return null;
@@ -120,35 +143,173 @@ class CandidateEntity {
     }
 
     return CandidateEntity(
-      id: _asString(json['id']),
-      familyMemberId:
-          _asString(json['familyMemberId']) ?? nestedId(json['familyMember']),
-      name: json['name'] as String? ??
-          json['familyMemberName'] as String? ??
-          nestedName(json['familyMember']),
-      cpf: json['cpf'] as String? ?? json['personCpf'] as String?,
-      guardianRelationship: json['guardianRelationship'] as int? ??
-          json['guardianRelationshipType'] as int? ??
-          json['legalPersonType'] as int?,
-      schoolId: _asString(json['schoolId']) ?? nestedId(json['school']),
-      schoolName: json['schoolName'] as String? ?? nestedName(json['school']),
-      gradeId: _asString(json['academicCourseId']) ??
-          _asString(json['gradeId']) ??
-          _asString(json['schoolGradeId']) ??
-          nestedId(json['academicCourse']) ??
-          nestedId(json['grade']) ??
-          nestedId(json['schoolGrade']),
-      gradeName: json['gradeName'] as String? ??
-          json['academicCourseName'] as String? ??
-          json['schoolGradeName'] as String? ??
-          nestedName(json['academicCourse']) ??
-          nestedName(json['grade']) ??
-          nestedName(json['schoolGrade']),
-      educationLevel: _parseInt(json['educationLevel']),
-      scholarshipType: _parseInt(json['scholarshipType']),
+      id: _asString(source['id']) ?? _asString(source['studentId']),
+      familyMemberId: _asString(source['familyMemberId']) ??
+          nestedId(source['familyMember']),
+      name: source['name'] as String? ??
+          source['familyMemberName'] as String? ??
+          source['studentName'] as String? ??
+          source['personName'] as String? ??
+          nestedName(source['familyMember']) ??
+          nestedName(source['person']),
+      cpf: source['cpf'] as String? ?? source['personCpf'] as String?,
+      guardianRelationship: source['guardianRelationship'] as int? ??
+          source['guardianRelationshipType'] as int? ??
+          source['legalPersonType'] as int?,
+      schoolId: _asString(source['schoolId']) ?? nestedId(source['school']),
+      schoolName:
+          source['schoolName'] as String? ?? nestedName(source['school']),
+      gradeId: _asString(source['academicCourseId']) ??
+          _asString(source['gradeId']) ??
+          _asString(source['schoolGradeId']) ??
+          nestedId(source['academicCourse']) ??
+          nestedId(source['course']) ??
+          nestedId(source['grade']) ??
+          nestedId(source['schoolGrade']),
+      gradeName: source['gradeName'] as String? ??
+          source['academicCourseName'] as String? ??
+          source['schoolGradeName'] as String? ??
+          source['courseName'] as String? ??
+          nestedName(source['academicCourse']) ??
+          nestedName(source['course']) ??
+          nestedName(source['grade']) ??
+          nestedName(source['schoolGrade']),
+      educationLevel: _parseInt(source['educationLevel']),
+      scholarshipType: _parseInt(source['scholarshipType']),
       highSchoolScholarshipHolder:
-          _parseBool(json['highSchoolScholarshipHolder']),
+          _parseBool(source['highSchoolScholarshipHolder']),
+      resultStatus: _statusValue(
+        source['resultStatus'] ??
+            source['result'] ??
+            source['scholarshipResult'],
+      ),
+      registrationStatus: _statusValue(
+        source['registrationStatus'] ?? source['enrollmentStatus'],
+      ),
+      processCode: _asString(
+        source['processCode'] ??
+            source['registrationCode'] ??
+            source['protocol'],
+      ),
+      enrollmentDeadline: _date(
+        source['enrollmentDeadline'] ??
+            source['registrationDeadline'] ??
+            source['enrollmentDueDate'] ??
+            source['matriculationDeadline'],
+      ),
+      concessionTerm: _concessionTerm(source),
     );
+  }
+
+  static DateTime? _date(dynamic value) {
+    if (value is DateTime) return value;
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value);
+    }
+    return null;
+  }
+
+  static ConcessionTermStatus? _concessionTerm(Map<String, dynamic> source) {
+    final nested = source['concessionTerm'] ??
+        source['grantTerm'] ??
+        source['termOfConcession'];
+    if (nested is Map) {
+      return _concessionFromMap(
+        Map<String, dynamic>.from(nested),
+        nested: true,
+      );
+    }
+    if (nested is String) return _concessionFromText(nested);
+    return _concessionFromMap(source, nested: false);
+  }
+
+  static ConcessionTermStatus? _concessionFromMap(
+    Map<String, dynamic> source, {
+    required bool nested,
+  }) {
+    final signed = _parseBool(
+      nested
+          ? source['signed'] ??
+              source['isSigned'] ??
+              source['concessionTermSigned']
+          : source['concessionTermSigned'] ?? source['isConcessionTermSigned'],
+    );
+    if (signed == true) return ConcessionTermStatus.signed;
+
+    final pending = _parseBool(
+      source['pendingSignature'] ??
+          source['requiresSignature'] ??
+          source['awaitingSignature'],
+    );
+    if (pending == true || signed == false) {
+      return ConcessionTermStatus.pending;
+    }
+
+    final status = nested
+        ? source['status'] ?? source['concessionTermStatus']
+        : source['concessionTermStatus'] ??
+            source['grantTermStatus'] ??
+            source['termOfConcessionStatus'];
+    final fromStatus = _concessionFromValue(status);
+    if (fromStatus != null) return fromStatus;
+
+    final available = _parseBool(
+      nested
+          ? source['available'] ?? source['canView']
+          : source['concessionTermAvailable'],
+    );
+    if (available == true) return ConcessionTermStatus.available;
+    return null;
+  }
+
+  static ConcessionTermStatus? _concessionFromValue(dynamic value) {
+    if (value == null) return null;
+    if (value is Map) {
+      final label = value['name'] ?? value['label'] ?? value['description'];
+      return _concessionFromText(label?.toString());
+    }
+    return _concessionFromText(value.toString());
+  }
+
+  static ConcessionTermStatus? _concessionFromText(String? raw) {
+    final text = raw?.toLowerCase().trim() ?? '';
+    if (text.isEmpty || text == 'null') return null;
+    if (text.contains('não assin') ||
+        text.contains('nao assin') ||
+        text.contains('not signed') ||
+        text.contains('pend') ||
+        text.contains('await')) {
+      return ConcessionTermStatus.pending;
+    }
+    if (text.contains('assinad') || text == 'signed') {
+      return ConcessionTermStatus.signed;
+    }
+    if (text.contains('assin')) return ConcessionTermStatus.pending;
+    if (text == 'available' ||
+        text.contains('dispon') ||
+        text.contains('view') ||
+        text.contains('visual')) {
+      return ConcessionTermStatus.available;
+    }
+    return null;
+  }
+
+  static Map<String, dynamic> _withNestedStudent(Map<String, dynamic> json) {
+    final student = json['student'];
+    if (student is! Map) return json;
+    final merged = Map<String, dynamic>.from(student);
+    json.forEach((key, value) {
+      if (key == 'student' || value == null) return;
+      merged[key] = value;
+    });
+    return merged;
+  }
+
+  static int? _statusValue(dynamic value) {
+    if (value is Map) {
+      return _parseInt(value['value'] ?? value['id'] ?? value['status']);
+    }
+    return _parseInt(value);
   }
 
   static int? _parseInt(dynamic value) {

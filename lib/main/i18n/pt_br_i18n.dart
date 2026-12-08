@@ -743,6 +743,18 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
   String get processDetailTitle => 'Detalhe';
 
   @override
+  String get processDetailHeading => 'Detalhes do Processo';
+
+  @override
+  String get processDetailSubtitle => 'Confira abaixo os detalhes do processo';
+
+  @override
+  String get processDetailStatus => 'Status da Solicitação';
+
+  @override
+  String get processDetailCandidatesLabel => 'Candidato(s)';
+
+  @override
   String get processDetailDeadlines => 'Prazos';
 
   @override
@@ -865,13 +877,34 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
   String get processCandidatesSubtitle =>
       'Confira abaixo os candidatos à bolsa';
 
+  @override
+  String get processCandidatesEmpty =>
+      'Nenhum candidato encontrado neste processo.';
+
+  @override
+  String candidateEnrollmentDeadline(String date) =>
+      'Prazo para matrícula: $date';
+
+  @override
+  String get candidateConcessionTermLabel => 'Termo de Concessão';
+
+  @override
+  String get candidateConcessionTermSigned => 'Assinado';
+
+  @override
+  String get candidateConcessionTermSign => 'Assinar';
+
   /// ------------------- Process Notices and Terms -------------------
   @override
   String get processTermsAndNoticesTitle => 'Editais e Termos Aditivos';
 
   @override
   String get processTermsAndNoticesSubtitle =>
-      'Fique atento aos editais e termos aditivos referentes ao seu Processo de Bolsa';
+      'Fique atento aos editais e termos aditivos referentes ao seu Processo de Bolsa.';
+
+  @override
+  String get processTermsAndNoticesEmpty =>
+      'Nenhum edital ou termo aditivo encontrado para este processo.';
 
   /// ------------------- Templates (declaration models) -------------------
   @override
@@ -879,7 +912,11 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
 
   @override
   String get processDeclarationModelsSubtitle =>
-      'Seguem abaixo as declarações necessárias de acordo com o preenchimento do seu cadastro.';
+      'Segue abaixo as declarações necessárias de acordo com o preenchimento do seu cadastro.';
+
+  @override
+  String get processDeclarationModelsEmpty =>
+      'Nenhum modelo de declaração disponível para este processo.';
 
   /// ------------------- Danger Zone - Cancel Subscription -------------------
   @override

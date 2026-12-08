@@ -5,7 +5,6 @@ import '../../../domain/entities/available_announcement_entity.dart';
 import '../../../domain/entities/school_entity.dart';
 import '../../../domain/usecases/notices/load_available_announcements.dart';
 import '../../../domain/usecases/notices/load_schools.dart';
-import '../../../infra/repositories/notices/remote_load_available_announcements_usecase.dart';
 import '../../../infra/repositories/notices/remote_load_schools_usecase.dart';
 import '../../../ui/modules/new_scholarship/new_scholarship_presenter.dart';
 import '../../../ui/modules/new_scholarship/new_scholarship_view_model.dart';

@@ -185,7 +185,7 @@ enum RegistrationStatus {
       case reserveSpot:
         return const Color(0xFFFFC421);
       case registered:
-        return const Color(0xFF5EEBD4);
+        return const Color(0xFF7DD6A1);
       case completed:
         return const Color(0xFF7DD6A1);
       case locked:
@@ -200,4 +200,10 @@ enum RegistrationStatus {
         return const Color(0xFF5C1579);
     }
   }
+}
+
+enum ConcessionTermStatus {
+  pending,
+  signed,
+  available,
 }

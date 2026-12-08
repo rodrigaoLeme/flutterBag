@@ -318,20 +318,12 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
     final acknowledged = await _showCandidateAwarenessDialog();
     if (acknowledged != true || !mounted) return;
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
-
     await _presenter.submitStep4(
       _candidateStepKey.currentState?.candidates
               .map((c) => CandidateEntity.fromJson(c))
               .toList() ??
           [],
     );
-
-    if (mounted) Navigator.of(context).pop();
   }
 
   void _hydrateCandidatesFromForm() {

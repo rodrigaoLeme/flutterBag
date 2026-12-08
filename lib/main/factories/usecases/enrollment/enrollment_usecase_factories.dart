@@ -4,6 +4,7 @@ import '../../../../domain/usecases/candidate/load_process_period_schools_usecas
 import '../../../../domain/usecases/candidate/save_candidate_usecase.dart';
 import '../../../../domain/usecases/documents/complete_resubmission_usecase.dart';
 import '../../../../domain/usecases/documents/load_declaration_template_file_usecase.dart';
+import '../../../../domain/usecases/documents/load_declaration_templates_usecase.dart';
 import '../../../../domain/usecases/documents/load_proof_document_file_url_usecase.dart';
 import '../../../../domain/usecases/documents/load_proof_document_review_usecase.dart';
 import '../../../../domain/usecases/documents/load_proofs_usecase.dart';
@@ -31,6 +32,7 @@ import '../../../../infra/repositories/candidate/remote_load_process_period_scho
 import '../../../../infra/repositories/candidate/remote_save_candidate_usecase.dart';
 import '../../../../infra/repositories/documents/remote_complete_resubmission_usecase.dart';
 import '../../../../infra/repositories/documents/remote_load_declaration_template_file_usecase.dart';
+import '../../../../infra/repositories/documents/remote_load_declaration_templates_usecase.dart';
 import '../../../../infra/repositories/documents/remote_load_proof_document_file_url_usecase.dart';
 import '../../../../infra/repositories/documents/remote_load_proof_document_review_usecase.dart';
 import '../../../../infra/repositories/documents/remote_load_proofs_usecase.dart';
@@ -158,6 +160,11 @@ UploadProofDocumentUsecase makeRemoteUploadProofDocument() =>
 
 LoadDeclarationTemplateFileUsecase makeRemoteLoadDeclarationTemplateFile() =>
     RemoteLoadDeclarationTemplateFileUsecase(
+      httpClient: makeAuthorizeHttpClientDecorator(),
+    );
+
+LoadDeclarationTemplatesUsecase makeRemoteLoadDeclarationTemplates() =>
+    RemoteLoadDeclarationTemplatesUsecase(
       httpClient: makeAuthorizeHttpClientDecorator(),
     );
 

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../../../domain/entities/announcement_enums.dart';
 import '../../../domain/usecases/notices/load_available_announcements.dart';
-import '../../../infra/repositories/notices/remote_load_available_announcements_usecase.dart';
 import '../../../main/i18n/app_i18n.dart';
 import '../../../ui/modules/home/renewal/renewal_scholarship_presenter.dart';
 import '../../../ui/modules/home/renewal/renewal_scholarship_view_model.dart';

@@ -190,7 +190,7 @@ class FamilyMemberEntity {
       FamilyMemberEntity(
         id: json['id'] as String?,
         personId: json['personId'] as String?,
-        name: json['name'] as String?,
+        name: json['name'] as String? ?? json['personName'] as String?,
         kinshipType: json['kinshipType'] as int? ?? 1,
         isResponsible: json['isResponsible'] as bool?,
         isCandidate: json['isCandidate'] as bool?,

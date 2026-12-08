@@ -113,6 +113,11 @@ class ProcessesCurrentPage extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 24),
+          EbolsaImportantBanner(
+            title: appStrings.homeImportantTitle,
+            message: appStrings.homeImportantMessage,
+          ),
         ],
       ),
     );

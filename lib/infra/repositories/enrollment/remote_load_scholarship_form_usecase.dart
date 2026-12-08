@@ -24,8 +24,7 @@ class RemoteLoadScholarshipFormUsecase implements LoadScholarshipFormUsecase {
       );
 
       final json = Map<String, dynamic>.from(response as Map);
-
-      return ScholarshipFormEntity(
+      final form = ScholarshipFormEntity(
         id: json['id'] as String?,
         processPeriodId: json['processPeriodId'],
         // lógica para adaptar currentStep null em 0 e add + 1
@@ -60,20 +59,107 @@ class RemoteLoadScholarshipFormUsecase implements LoadScholarshipFormUsecase {
                 ? (json['announcement'] as Map)['id'] as String?
                 : null),
       );
+
+      if (form.candidates.isNotEmpty) return form;
+
+      final fromStep = await _loadStepCandidates(scholarshipId);
+      if (fromStep.isNotEmpty) return form.copyWith(candidates: fromStep);
+
+      final fromFamily = form.familyMembers
+          .where((member) => member.isCandidate == true)
+          .map(
+            (member) => CandidateEntity(
+              id: member.id,
+              familyMemberId: member.id,
+              name: member.name,
+            ),
+          )
+          .where((candidate) => (candidate.name ?? '').trim().isNotEmpty)
+          .toList();
+      if (fromFamily.isEmpty) return form;
+      return form.copyWith(candidates: fromFamily);
     } on HttpError catch (e) {
       if (e == HttpError.notFound) return null; // 404
       rethrow;
     }
   }
 
+  Future<List<CandidateEntity>> _loadStepCandidates(
+      String scholarshipId) async {
+    for (final path in [
+      '/v1/scholarships/$scholarshipId/step-4/candidates',
+      '/v1/scholarships/$scholarshipId/step-4',
+    ]) {
+      try {
+        final response = await httpClient.request(
+          url: '${Flavor.apiBaseUrl}$path',
+          method: HttpMethod.get,
+        );
+        final candidates = _parseCandidatePayload(response);
+        if (candidates.isNotEmpty) return candidates;
+      } on HttpError {
+        continue;
+      } on ApiException {
+        continue;
+      }
+    }
+    return const [];
+  }
+
   List<CandidateEntity> _parseCandidates(Map<String, dynamic> json) {
-    final raw =
-        json['students'] ?? json['candidates'] ?? json['scholarshipCandidates'];
-    if (raw is! List) return const [];
-    return raw
-        .map((e) =>
-            CandidateEntity.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
+    final seen = <String>{};
+    return _listsIn(json).expand(_candidatesFromList).where((candidate) {
+      final key = candidate.id ?? candidate.familyMemberId ?? candidate.name;
+      if (key == null || key.isEmpty) return true;
+      return seen.add(key);
+    }).toList();
+  }
+
+  List<CandidateEntity> _parseCandidatePayload(dynamic response) {
+    if (response is List) return _candidatesFromList(response);
+    if (response is Map) {
+      return _parseCandidates(Map<String, dynamic>.from(response));
+    }
+    return const [];
+  }
+
+  List<List<dynamic>> _listsIn(Map<String, dynamic> json) {
+    const keys = [
+      'students',
+      'candidates',
+      'scholarshipCandidates',
+      'scholarshipStudents',
+    ];
+    final lists = <List<dynamic>>[];
+
+    void collect(Map<String, dynamic> source) {
+      for (final key in keys) {
+        final value = source[key];
+        if (value is List) lists.add(value);
+        if (value is Map) {
+          final nested = Map<String, dynamic>.from(value);
+          for (final inner in const ['items', 'values', r'$values', 'data']) {
+            final list = nested[inner];
+            if (list is List) lists.add(list);
+          }
+        }
+      }
+    }
+
+    collect(json);
+    final step = json['step4'] ?? json['stepFour'];
+    if (step is Map) collect(Map<String, dynamic>.from(step));
+    return lists;
+  }
+
+  List<CandidateEntity> _candidatesFromList(List<dynamic> raw) {
+    return raw.whereType<Map>().map((item) {
+      return CandidateEntity.fromJson(Map<String, dynamic>.from(item));
+    }).where((candidate) {
+      final name = candidate.name?.trim() ?? '';
+      final id = candidate.id?.trim() ?? '';
+      return name.isNotEmpty || id.isNotEmpty;
+    }).toList();
   }
 
   ExpensesEntity? _parseExpenses(Map<String, dynamic> json) {

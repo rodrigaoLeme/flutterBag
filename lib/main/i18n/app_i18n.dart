@@ -198,6 +198,10 @@ abstract class AppI18n {
 
   // Process Detail
   String get processDetailTitle;
+  String get processDetailHeading;
+  String get processDetailSubtitle;
+  String get processDetailStatus;
+  String get processDetailCandidatesLabel;
   String get processDetailDeadlines;
   String get processDetailCandidates;
   String get processDetailNoticesAndTerms;
@@ -247,14 +251,21 @@ abstract class AppI18n {
   // Process Candidates
   String get processCandidatesTitle;
   String get processCandidatesSubtitle;
+  String get processCandidatesEmpty;
+  String candidateEnrollmentDeadline(String date);
+  String get candidateConcessionTermLabel;
+  String get candidateConcessionTermSigned;
+  String get candidateConcessionTermSign;
 
   // Process Notices and Terms
   String get processTermsAndNoticesTitle;
   String get processTermsAndNoticesSubtitle;
+  String get processTermsAndNoticesEmpty;
 
   // Templates (declaration models)
   String get processDeclarationModelsTitle;
   String get processDeclarationModelsSubtitle;
+  String get processDeclarationModelsEmpty;
 
   // Danger Zone - Cancel Subscription
   String get processCancelDialogTitle;

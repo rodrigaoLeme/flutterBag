@@ -21,3 +21,8 @@ abstract class LoadAvailableAnnouncementsUsecase {
   Future<List<AvailableAnnouncementEntity>> load(
       LoadAvailableAnnouncementsParams params);
 }
+
+class LoadAvailableAnnouncementsException implements Exception {
+  final String message;
+  const LoadAvailableAnnouncementsException(this.message);
+}

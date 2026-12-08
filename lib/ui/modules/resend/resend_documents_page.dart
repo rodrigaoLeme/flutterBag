@@ -56,13 +56,33 @@ class _ResendDocumentsPageState extends State<ResendDocumentsPage> {
     });
     try {
       final proofs = await _loadProofs.load(widget.scholarshipId);
+      final pendingIds = {
+        for (final p in proofs)
+          for (final s in p.slotsToResend) s.id,
+      };
+      final reviews = await Future.wait(pendingIds.map((id) async {
+        try {
+          final r = await _loadReview.load(
+            scholarshipId: widget.scholarshipId,
+            proofDocumentId: id,
+          );
+          return MapEntry<String, ProofDocumentReviewEntity?>(id, r);
+        } catch (_) {
+          return MapEntry<String, ProofDocumentReviewEntity?>(id, null);
+        }
+      }));
       if (!mounted) return;
       setState(() {
         _proofs = proofs;
-        _pendingSlotIds = {
-          for (final p in proofs)
-            for (final s in p.slotsToResend) s.id,
-        };
+        _pendingSlotIds = pendingIds;
+        for (final e in reviews) {
+          final r = e.value;
+          if (r == null) continue;
+          if (r.scholarshipReviewId.isNotEmpty) {
+            _reviewIdBySlot[e.key] = r.scholarshipReviewId;
+          }
+          if (r.resend) _resentSlotIds.add(e.key);
+        }
       });
     } on LoadProofsException catch (e) {
       if (!mounted) return;
@@ -84,7 +104,9 @@ class _ResendDocumentsPageState extends State<ResendDocumentsPage> {
     if (_resentSlotIds.contains(slotId)) return true;
     for (final proof in _proofs) {
       for (final slot in proof.scholarshipProofDocuments) {
-        if (slot.id == slotId) return slot.resend || !slot.needsResend;
+        if (slot.id != slotId) continue;
+        if (slot.isComplementary) return slot.hasFile;
+        return slot.resend || !slot.needsResend;
       }
     }
     return true;

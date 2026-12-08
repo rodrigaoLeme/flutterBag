@@ -13,7 +13,6 @@ import '../../../main/i18n/app_i18n.dart';
 import '../../../share/current_account.dart';
 import '../../components/components.dart';
 import '../../helpers/themes/themes.dart';
-import 'components/banners/processes_banner_warning.dart';
 import 'helpers/info_table_view_helper.dart';
 import 'process_candidates_page.dart';
 import 'process_deadlines_page.dart';
@@ -138,11 +137,24 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
         title: Text(appStrings.processDetailTitle),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Card principal — mesmo visual da home
+            Text(
+              appStrings.processDetailHeading,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.onSurfaceHigh,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              appStrings.processDetailSubtitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -152,29 +164,26 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ----- Banner warnings com botão continuar ---
-                  // TODO: Implementar outros banners deposi
-                  ProcessesBannerWarning(
-                    message: widget.period?.registerPeriodLabel ?? '-',
-                    onContinue: widget.onContinue,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Região administrativa + Edital
                   InfoRow2Col(
                     label1: appStrings.administrativeRegion,
                     value1: widget.scholarship.administrativeAcronym ?? '-',
                     label2: appStrings.processCardNotice,
-                    value2: widget.period?.announcementTitle ?? '-',
+                    value2: widget.period?.announcementTitle ??
+                        widget.scholarship.announcementTitle ??
+                        '-',
                   ),
                   const SizedBox(height: 12),
 
                   // Nível + Tipo de bolsa
                   InfoRow2Col(
                     label1: appStrings.processCardLevel,
-                    value1: widget.period?.educationLevel?.label ?? '-',
+                    value1: widget.period?.educationLevel?.label ??
+                        widget.scholarship.educationLevel?.label ??
+                        '-',
                     label2: appStrings.processCardScholarshipType,
-                    value2: widget.period?.scholarshipType?.label ?? '-',
+                    value2: widget.period?.scholarshipType?.label ??
+                        widget.scholarship.scholarshipType?.label ??
+                        '-',
                   ),
                   const SizedBox(height: 12),
 
@@ -200,16 +209,16 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: InfoCol(
-                          label: appStrings.processCardStep,
+                          label: appStrings.processDetailStatus,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 6),
                             decoration: BoxDecoration(
-                              color: widget.scholarship.status!.color,
+                              color: widget.step.color,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.scholarship.status?.label ?? '',
+                              widget.step.label,
                               style: Theme.of(context)
                                   .textTheme
                                   .labelMedium
@@ -241,110 +250,38 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
                         children: [
                           Center(
                             child: Text(
-                              candidates.length == 1
-                                  ? appStrings.candidateStepTitle
-                                  : appStrings.processCardCandidatePlural,
+                              appStrings.processDetailCandidatesLabel,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                    color: AppColors.textSecondaryLight,
+                                    color: AppColors.onSurfaceVariant,
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
                           ),
                           const SizedBox(height: 6),
-                          if (candidates.isEmpty)
-                            Center(
-                              child: Text(
-                                '-',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      color: AppColors.textSecondaryLight,
-                                    ),
-                              ),
-                            )
-                          else
-                            ...candidates.map(
-                              (student) => Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Center(
-                                  child: Text(
-                                    student.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.copyWith(
-                                          color: AppColors.textSecondaryLight,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                  ),
+                          ...candidates.map(
+                            (student) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Center(
+                                child: Text(
+                                  student.name,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge
+                                      ?.copyWith(
+                                        color: AppColors.textSecondaryLight,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                 ),
                               ),
                             ),
+                          ),
                         ],
                       ),
                     ),
                   ],
-
-                  // Candidatos
-                  // Container(
-                  //   padding: const EdgeInsets.symmetric(
-                  //       horizontal: 16, vertical: 16),
-                  //   decoration: BoxDecoration(
-                  //     color: AppColors.outlineVariant,
-                  //     borderRadius: BorderRadius.circular(12),
-                  //   ),
-                  //   child: Column(
-                  //     crossAxisAlignment: CrossAxisAlignment.stretch,
-                  //     children: [
-                  //       Center(
-                  //         child: Text(
-                  //           appStrings.processCardCandidatePlural,
-                  //           style: Theme.of(context)
-                  //               .textTheme
-                  //               .bodyMedium
-                  //               ?.copyWith(
-                  //                 color: AppColors.textSecondaryLight,
-                  //                 fontWeight: FontWeight.w500,
-                  //               ),
-                  //         ),
-                  //       ),
-                  //       if (candidates.isEmpty)
-                  //         Center(
-                  //           child: Text(
-                  //             '-',
-                  //             style: Theme.of(context)
-                  //                 .textTheme
-                  //                 .bodyLarge
-                  //                 ?.copyWith(
-                  //                   color: AppColors.textSecondaryLight,
-                  //                 ),
-                  //           ),
-                  //         )
-                  //       else
-                  //         ...candidates.map(
-                  //           (student) => Padding(
-                  //             padding: const EdgeInsets.only(bottom: 6),
-                  //             child: Center(
-                  //               child: Text(
-                  //                 student.name,
-                  //                 style: Theme.of(context)
-                  //                     .textTheme
-                  //                     .bodyLarge
-                  //                     ?.copyWith(
-                  //                       color: AppColors.textSecondaryLight,
-                  //                       fontWeight: FontWeight.w500,
-                  //                     ),
-                  //               ),
-                  //             ),
-                  //           ),
-                  //         ),
-                  //     ],
-                  //   ),
-                  // )
                 ],
               ),
             ),
@@ -366,7 +303,9 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
               label: appStrings.processDetailCandidates,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => ProcessCandidatesPage(),
+                  builder: (_) => ProcessCandidatesPage(
+                    scholarship: widget.scholarship,
+                  ),
                 ),
               ),
             ),
@@ -376,7 +315,9 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
               label: appStrings.processDetailNoticesAndTerms,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => const ProcessTermsPage(),
+                  builder: (_) => ProcessTermsPage(
+                    scholarship: widget.scholarship,
+                  ),
                 ),
               ),
             ),
@@ -386,7 +327,9 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
               label: appStrings.processDetailDeclarationModels,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => const ProcessDeclarationModelsPage(),
+                  builder: (_) => ProcessDeclarationModelsPage(
+                    scholarshipId: widget.scholarship.id,
+                  ),
                 ),
               ),
             ),

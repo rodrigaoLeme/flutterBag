@@ -426,7 +426,7 @@ class _DocumentProofSendPageState extends State<DocumentProofSendPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.slot.hasFile && _isReplacing)
+        if (widget.slot.hasFile && _isReplacing && _canAppend)
           _ModeBanner(
             appending: _uploadMode == DocumentUploadMode.append,
             onChange: _changeMode,

@@ -19,9 +19,10 @@ class ProcessCardCurrent extends StatelessWidget {
   final String level;
   final String scholarshipType;
   final ProcessesType processType;
-  final ApplicantScholarshipStatus step;
+  final ScholarshipStatus? scholarshipStatus;
+  final ApplicantScholarshipStatus? step;
   final List<StudentsEntity> candidates;
-  final ProcessesBanner processesBanner;
+  final ProcessesBanner? processesBanner;
   final String warningMessage;
   final String? bannerTitle;
   final String? bannerActionLabel;
@@ -35,9 +36,10 @@ class ProcessCardCurrent extends StatelessWidget {
     required this.level,
     required this.scholarshipType,
     required this.processType,
-    required this.step,
+    this.scholarshipStatus,
+    this.step,
     required this.candidates,
-    required this.processesBanner,
+    this.processesBanner,
     required this.warningMessage,
     this.bannerTitle,
     this.bannerActionLabel,
@@ -89,8 +91,9 @@ class ProcessCardCurrent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Tipo de inscrição + Etapa
+          // Tipo de inscrição + status
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: InfoCol(
@@ -107,21 +110,27 @@ class ProcessCardCurrent extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: InfoCol(
-                  label: appStrings.processCardStep,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: step.color,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      step.label,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.onSurface,
-                          ),
-                      textAlign: TextAlign.center,
+                  label: appStrings.processDetailStatus,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _statusColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _statusLabel,
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: _statusLabelColor,
+                                ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
@@ -144,9 +153,7 @@ class ProcessCardCurrent extends StatelessWidget {
                 children: [
                   Center(
                     child: Text(
-                      candidates.length == 1
-                          ? appStrings.candidateStepTitle
-                          : appStrings.processCardCandidatePlural,
+                      appStrings.processDetailCandidatesLabel,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppColors.textSecondaryLight,
                             fontWeight: FontWeight.w500,
@@ -196,4 +203,12 @@ class ProcessCardCurrent extends StatelessWidget {
       ),
     );
   }
+
+  String get _statusLabel => scholarshipStatus?.label ?? step?.label ?? '-';
+
+  Color get _statusLabelColor =>
+      scholarshipStatus?.color ?? step?.fontColor ?? AppColors.secondary;
+
+  Color get _statusColor =>
+      scholarshipStatus?.color ?? step?.color ?? AppColors.secondary;
 }

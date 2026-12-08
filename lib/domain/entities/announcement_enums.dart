@@ -50,6 +50,17 @@ enum EducationLevel {
   static EducationLevel fromValue(int value) {
     return EducationLevel.values.firstWhere((e) => e.value == value);
   }
+
+  String get shortLabel {
+    switch (this) {
+      case EducationLevel.basic:
+        return 'Básico';
+      case EducationLevel.higher:
+        return 'Superior';
+      case EducationLevel.basicAndHigher:
+        return 'Básico e Superior';
+    }
+  }
 }
 
 enum ProcessType {
@@ -156,6 +167,12 @@ enum ApplicantScholarshipStatus {
     if (value == 170) return AppColors.warning;
     return AppColors.secondary;
   }
+
+  Color get fontColor {
+    if (isDeclassified || isCanceled) return AppColors.surface;
+    if (value == 170) return AppColors.backgroundDark;
+    return AppColors.backgroundDark;
+  }
 }
 
 enum ScholarshipStatus {
@@ -169,6 +186,23 @@ enum ScholarshipStatus {
   final int value;
   final String label;
   const ScholarshipStatus(this.value, this.label);
+
+  Color get color {
+    switch (this) {
+      case notFinished:
+        return const Color(0xFF45EEFF);
+      case applied:
+        return const Color(0xFFF9AB73);
+      case documentation:
+        return const Color(0xFFFFC421);
+      case reviewed:
+        return const Color(0xFFFF63D8);
+      case analysis:
+        return const Color(0xFFA496FF);
+      case closed:
+        return const Color(0xFF7DD6A1);
+    }
+  }
 
   static ScholarshipStatus? fromValue(int? value) {
     if (value == null) return null;

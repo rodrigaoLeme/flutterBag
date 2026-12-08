@@ -100,4 +100,49 @@ class ScholarshipEntity {
   bool get isFinished => finishedOnUtc != null;
   bool get isInProgress =>
       status == ApplicantScholarshipStatus.registrationInProgress;
+
+  /// Status da home depois da inscrição: Conferência, Em Análise ou Concluído.
+  ScholarshipStatus? get requestStatus {
+    final fromDetail = _statusFromApplicant(status);
+    final fromProcess = _statusFromScholarship(scholarshipStatus);
+    final resolved = _laterStatus(fromDetail, fromProcess);
+    if (resolved != null) return resolved;
+    if (completedStep != null && completedStep! >= 6) {
+      return ScholarshipStatus.reviewed;
+    }
+    return scholarshipStatus;
+  }
+
+  static ScholarshipStatus? _statusFromApplicant(
+    ApplicantScholarshipStatus? status,
+  ) {
+    if (status == null || status.isDeclassified || status.isCanceled) {
+      return null;
+    }
+    final value = status.value;
+    if (value >= 270 && value <= 290) return ScholarshipStatus.closed;
+    if (value >= 210 && value <= 260) return ScholarshipStatus.analysis;
+    if (value == 120 || (value >= 150 && value <= 170)) {
+      return ScholarshipStatus.reviewed;
+    }
+    return null;
+  }
+
+  static ScholarshipStatus? _statusFromScholarship(ScholarshipStatus? status) {
+    if (status == ScholarshipStatus.reviewed ||
+        status == ScholarshipStatus.analysis ||
+        status == ScholarshipStatus.closed) {
+      return status;
+    }
+    return null;
+  }
+
+  static ScholarshipStatus? _laterStatus(
+    ScholarshipStatus? first,
+    ScholarshipStatus? second,
+  ) {
+    if (first == null) return second;
+    if (second == null) return first;
+    return first.value >= second.value ? first : second;
+  }
 }

@@ -57,7 +57,3 @@ class RemoteLoadAvailableAnnouncementsUsecase
   }
 }
 
-class LoadAvailableAnnouncementsException implements Exception {
-  final String message;
-  const LoadAvailableAnnouncementsException(this.message);
-}

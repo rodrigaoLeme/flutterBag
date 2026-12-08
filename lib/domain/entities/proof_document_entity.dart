@@ -35,8 +35,7 @@ class ProofDocumentEntity {
 
   bool get needsReview => lastReviewInvalid;
 
-  bool get needsResend =>
-      lastReviewInvalid || resend || (isComplementary && !hasFile);
+  bool get needsResend => lastReviewInvalid || resend || isComplementary;
 
   ProofDocumentOptionEntity? get autoSelectedOption =>
       options.length == 1 ? options.first : null;
@@ -47,6 +46,15 @@ class ProofDocumentEntity {
       return options.first.name!;
     }
     return proofName ?? '';
+  }
+
+  static bool _readResend(Map<String, dynamic> json) {
+    final root = json['resend'];
+    if (root is bool) return root;
+    final reviews = json['scholarshipProofDocumentReviews'] as List?;
+    if (reviews == null || reviews.isEmpty) return false;
+    final first = reviews.first;
+    return first is Map && first['resend'] == true;
   }
 
   factory ProofDocumentEntity.fromJson(Map<String, dynamic> json) =>
@@ -67,6 +75,6 @@ class ProofDocumentEntity {
                     Map<String, dynamic>.from(e as Map)))
                 .toList() ??
             [],
-        resend: json['resend'] as bool? ?? false,
+        resend: _readResend(json),
       );
 }

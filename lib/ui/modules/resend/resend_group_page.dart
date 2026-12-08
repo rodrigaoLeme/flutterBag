@@ -114,7 +114,6 @@ class _ResendItemRow extends StatelessWidget {
         item.pendingSlots.length == 1 && !item.pendingSlots.first.hasFile;
 
     return InkWell(
-      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         child: Row(
@@ -125,25 +124,29 @@ class _ResendItemRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(child: Text(item.title, style: AppTextStyles.bodyLarge)),
-            if (!item.isResent) ...[
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: onTap,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: Size.zero,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: AppColors.onSurface,
-                  side: const BorderSide(color: AppColors.outline),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(
-                  onlyNew ? i18n.documentSendAction : i18n.resendAction,
-                  style: AppTextStyles.labelLarge,
-                ),
+            //if (!item.isResent) ...[
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: onTap,
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size.zero,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: AppColors.onSurface,
+                side: const BorderSide(color: AppColors.outline),
+                shape: const StadiumBorder(),
               ),
-            ],
+              child: Text(
+                item.isResent
+                    ? i18n.documentEditAction
+                    : onlyNew
+                        ? i18n.documentSendAction
+                        : i18n.resendAction,
+                style: AppTextStyles.labelLarge,
+              ),
+            ),
+            //],
           ],
         ),
       ),
