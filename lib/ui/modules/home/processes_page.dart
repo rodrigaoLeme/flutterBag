@@ -66,38 +66,42 @@ class _ProcessesPageState extends State<ProcessesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Image.asset(AppImages.bannerHome),
-        ),
-        SliverPersistentHeader(
-          pinned: true,
-          delegate: _YearSelectorDelegate(
-            hasYears: _years.isNotEmpty,
-            child: _years.isEmpty
-                ? const SizedBox.shrink()
-                : EBolsaYearSelector(
-                    years: _years,
-                    selectedYear: _selectedYear,
-                    onYearSelected: (year) {
-                      setState(() => _selectedYear = year);
-                      widget.presenter.onYearSelected(year);
-                    },
-                  ),
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: widget.presenter.refresh,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Image.asset(AppImages.bannerHome),
           ),
-        ),
-        SliverToBoxAdapter(
-          child: _isLoading
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              : _buildContent(),
-        ),
-      ],
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _YearSelectorDelegate(
+              hasYears: _years.isNotEmpty,
+              child: _years.isEmpty
+                  ? const SizedBox.shrink()
+                  : EBolsaYearSelector(
+                      years: _years,
+                      selectedYear: _selectedYear,
+                      onYearSelected: (year) {
+                        setState(() => _selectedYear = year);
+                        widget.presenter.onYearSelected(year);
+                      },
+                    ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: _isLoading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : _buildContent(),
+          ),
+        ],
+      ),
     );
   }
 

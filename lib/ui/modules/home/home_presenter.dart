@@ -10,5 +10,7 @@ abstract class HomePresenter {
 
   Future<void> loadInitialData();
   Future<void> onYearSelected(int year);
+
+  Future<void> refresh();
   void dispose();
 }

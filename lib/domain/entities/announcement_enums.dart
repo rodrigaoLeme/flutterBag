@@ -86,7 +86,7 @@ enum ApplicantScholarshipStatus {
   registrationInProgress(
       100, 'Inscrição em Adamento', 'Preencha o formulário completo'),
   registrationCompleted(
-      120, 'Inscrição concluída', 'Aguarde as próximas etapas'),
+      120, 'Enviar Documentação', 'Aguarde as próximas etapas'),
   sendingDocuments(
       130, 'Enviando documentos', 'Faça o upload dos documentos solicitados'),
   documentsSent(150, 'Documentos enviados', 'Aguardando análise'),

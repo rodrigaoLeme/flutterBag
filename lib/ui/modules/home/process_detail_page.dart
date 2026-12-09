@@ -42,6 +42,14 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
   // ignore: unused_field
   bool _isCancelling = false;
 
+  String get _statusLabel => widget.scholarship.status?.label ?? 'Carregando';
+
+  Color get _statusLabelColor =>
+      widget.scholarship.status?.fontColor ?? AppColors.secondary;
+
+  Color get _statusColor =>
+      widget.scholarship.status?.color ?? AppColors.secondary;
+
   void _showCancelDialog(BuildContext context) {
     EbolsaDialogWithCancel.show(
       context: context,
@@ -214,17 +222,17 @@ class _ProcessDetailPageState extends State<ProcessDetailPage> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 6),
                             decoration: BoxDecoration(
-                              color: widget.step.color,
+                              color: _statusColor,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.step.label,
+                              _statusLabel,
                               style: Theme.of(context)
                                   .textTheme
                                   .labelMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.onSurface,
+                                    color: _statusLabelColor,
                                   ),
                               textAlign: TextAlign.center,
                             ),

@@ -177,6 +177,7 @@ class ProcessesCurrentPage extends StatelessWidget {
     switch (s.status) {
       case ApplicantScholarshipStatus.registrationInProgress:
       case ApplicantScholarshipStatus.sendingDocuments:
+      case ApplicantScholarshipStatus.registrationCompleted:
         // case ApplicantScholarshipStatus.registrationCompleted: // validar
         return true;
       default:

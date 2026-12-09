@@ -71,6 +71,18 @@ class StreamHomePresenter
   }
 
   @override
+  Future<void> refresh() async {
+    if (_selectedYear == 0) return loadInitialData();
+
+    try {
+      final scholarships = await loadYearScholarships.load(_selectedYear);
+      _scholarshipsController.add(scholarships);
+    } catch (_) {
+      uiError = AppI18n.current.errorUnexpected;
+    }
+  }
+
+  @override
   void dispose() {
     _yearsController.close();
     _scholarshipsController.close();

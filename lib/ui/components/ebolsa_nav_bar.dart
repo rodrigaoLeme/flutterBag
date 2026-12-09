@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -18,7 +19,9 @@ class EbolsaNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appStrings = AppI18n.current;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final rawInset = MediaQuery.paddingOf(context).bottom;
+    final bottomInset =
+        defaultTargetPlatform == TargetPlatform.iOS ? rawInset * 0.5 : rawInset;
 
     return DecoratedBox(
       decoration: BoxDecoration(

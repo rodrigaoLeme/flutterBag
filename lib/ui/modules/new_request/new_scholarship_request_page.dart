@@ -649,7 +649,7 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
         EbolsaDialogAction(
           label: i18n.documentsBackDialogConfirm,
           isDanger: true,
-          onPressed: _presenter.previous,
+          onPressed: _goBackFromDocuments,
         ),
       ],
     );
@@ -716,6 +716,8 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
+              if (!mounted) return;
+              Navigator.of(this.context).popUntil((route) => route.isFirst);
               Modular.to.navigate(Routes.home);
             },
             child: Text(
@@ -765,6 +767,24 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
       return;
     }
     Navigator.of(context).pop();
+  }
+
+  Future<void> _goBackFromDocuments() async {
+    final id = _presenter.form.id;
+    if (id != null && id.isNotEmpty) {
+      setState(() => _isNavigating = true);
+      try {
+        await _setScholarshipStep.set(SetScholarshipStepParams(
+          scholarshipId: id,
+          step: _currentStep - 1,
+        ));
+      } catch (_) {
+      } finally {
+        if (mounted) setState(() => _isNavigating = false);
+      }
+    }
+    if (!mounted) return;
+    _presenter.previous();
   }
 
   Future<void> _onDeleteMember(int index) async {
