@@ -168,6 +168,7 @@ class _ResendDocumentsPageState extends State<ResendDocumentsPage> {
             onUploadSlot: (slotId, submission) =>
                 _uploadSlot(slotId, _reviewIdBySlot[slotId], submission),
             onOpenSlot: _openSlot,
+            slotFilter: (slot) => _pendingSlotIds.contains(slot.id),
             isSlotResent: (slot) => _isResent(slot.id),
           ),
         ),

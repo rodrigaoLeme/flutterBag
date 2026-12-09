@@ -35,7 +35,10 @@ class ProofDocumentEntity {
 
   bool get needsReview => lastReviewInvalid;
 
-  bool get needsResend => lastReviewInvalid || resend || isComplementary;
+  bool get needsResend =>
+      lastReviewInvalid ||
+      resend ||
+      (isComplementary && (!hasFile || isValid != true));
 
   ProofDocumentOptionEntity? get autoSelectedOption =>
       options.length == 1 ? options.first : null;

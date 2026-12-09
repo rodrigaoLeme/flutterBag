@@ -19,6 +19,7 @@ class DocumentProofSlotsPage extends StatefulWidget {
   final Future<bool> Function(
       String proofDocumentId, ProofSlotSubmission submission) onUploadSlot;
   final bool Function(ProofDocumentEntity slot)? isSlotResent;
+  final bool Function(ProofDocumentEntity slot)? slotFilter;
   final Future<void> Function(
     ScholarshipProofEntity proof,
     ProofDocumentEntity slot,
@@ -33,6 +34,7 @@ class DocumentProofSlotsPage extends StatefulWidget {
     required this.onPickFiles,
     required this.onUploadSlot,
     this.isSlotResent,
+    this.slotFilter,
     this.onOpenSlot,
   });
 
@@ -80,6 +82,10 @@ class _DocumentProofSlotsPageState extends State<DocumentProofSlotsPage> {
 
     final reference = proof.referenceDescription;
 
+    final slots = widget.slotFilter == null
+        ? proof.scholarshipProofDocuments
+        : proof.scholarshipProofDocuments.where(widget.slotFilter!).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: Text(i18n.documentProofSubmitAppBarTitle),
@@ -98,7 +104,7 @@ class _DocumentProofSlotsPageState extends State<DocumentProofSlotsPage> {
             const SizedBox(height: 12),
             ProofGuidance(markdown: proof.guidanceMarkdown),
             const SizedBox(height: 24),
-            for (final slot in proof.scholarshipProofDocuments) ...[
+            for (final slot in slots) ...[
               Builder(builder: (_) {
                 final resent = widget.isSlotResent;
                 final isComplete = resent != null ? resent(slot) : slot.hasFile;

@@ -14,8 +14,6 @@ class ProofReviewReasonCard extends StatefulWidget {
 }
 
 class _ProofReviewReasonCardState extends State<ProofReviewReasonCard> {
-  bool _expanded = false;
-
   @override
   Widget build(BuildContext context) {
     final i18n = AppI18n.current;
@@ -44,40 +42,13 @@ class _ProofReviewReasonCardState extends State<ProofReviewReasonCard> {
             const SizedBox(height: 8),
             LayoutBuilder(
               builder: (context, constraints) {
-                final painter = TextPainter(
-                  text: TextSpan(text: observation, style: textStyle),
-                  maxLines: 1,
-                  textDirection: TextDirection.ltr,
-                )..layout(maxWidth: constraints.maxWidth);
-                final overflows = painter.didExceedMaxLines;
-
                 return Column(
                   children: [
                     Text(
                       observation,
                       textAlign: TextAlign.center,
                       style: textStyle,
-                      maxLines: _expanded ? null : 1,
-                      overflow: _expanded
-                          ? TextOverflow.visible
-                          : TextOverflow.ellipsis,
                     ),
-                    if (overflows)
-                      GestureDetector(
-                        onTap: () => setState(() => _expanded = !_expanded),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            _expanded
-                                ? i18n.resendReasonReadLess
-                                : i18n.resendReasonReadMore,
-                            style: textStyle.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 );
               },
