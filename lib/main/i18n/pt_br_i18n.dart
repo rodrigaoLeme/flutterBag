@@ -1689,7 +1689,7 @@ A bolsa de estudo terá validade para o ano letivo de 2026, com a renovação a
 
   @override
   String get higherEducationCandidateRequiredHint =>
-      'No ensino superior, marque uma pessoa como candidata à bolsa. Se o grupo tiver só uma pessoa, ela precisa ser a candidata para avançar.';
+      'No ensino superior, marque pelo menos uma pessoa como candidata à bolsa. Se o grupo tiver só uma pessoa, ela precisa ser a candidata para avançar.';
 
   @override
   String get higherEducationSingleCandidateHint =>

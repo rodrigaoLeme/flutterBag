@@ -62,6 +62,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     _passwordController.dispose();
     _confirmController.dispose();
     _viewModelSubscription.cancel();
+    widget.presenter.dispose();
     super.dispose();
   }
 

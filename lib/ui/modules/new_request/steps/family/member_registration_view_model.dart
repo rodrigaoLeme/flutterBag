@@ -193,14 +193,6 @@ class MemberRegistrationViewModel extends ChangeNotifier {
         programaGovernoValueController,
       ];
 
-  bool get hasAnotherScholarshipCandidate {
-    for (var i = 0; i < addedFamilyMembers.length; i++) {
-      if (i == _editingIndex) continue;
-      if (addedFamilyMembers[i]['isScholarshipCandidate'] == true) return true;
-    }
-    return false;
-  }
-
   int get scholarshipCandidateCount => addedFamilyMembers
       .where((member) => member['isScholarshipCandidate'] == true)
       .length;
@@ -208,21 +200,18 @@ class MemberRegistrationViewModel extends ChangeNotifier {
   bool get canContinueFamilyMembers {
     if (addedFamilyMembers.isEmpty) return false;
     if (!isHigherEducation) return true;
-    return scholarshipCandidateCount == 1;
+    return scholarshipCandidateCount >= 1;
   }
 
   String? get higherEducationFamilyHint {
     if (!isHigherEducation || addedFamilyMembers.isEmpty) return null;
-    if (scholarshipCandidateCount == 1) return null;
-    if (scholarshipCandidateCount > 1) {
-      return AppI18n.current.higherEducationSingleCandidateHint;
-    }
+    if (scholarshipCandidateCount >= 1) return null;
     return AppI18n.current.higherEducationCandidateRequiredHint;
   }
 
   bool showCandidateField(
       {required bool isFirstMember, required bool isHigherEducation}) {
-    if (isHigherEducation) return !hasAnotherScholarshipCandidate;
+    if (isHigherEducation) return true;
     if (isResponsibleMember || isFirstMember) return false;
     return true;
   }
@@ -441,9 +430,8 @@ class MemberRegistrationViewModel extends ChangeNotifier {
     kinshipType = KinshipType.fromValue(entity.kinshipType);
     final responsibleInBasicEducation = !isHigherEducation &&
         (addedFamilyMembers[index]['isResponsible'] == true || index == 0);
-    seraCandidato = responsibleInBasicEducation
-        ? 0
-        : (entity.isCandidate == true ? 1 : 0);
+    seraCandidato =
+        responsibleInBasicEducation ? 0 : (entity.isCandidate == true ? 1 : 0);
     naturalizado = entity.naturalized == true ? 1 : 0;
     possuiCIN = entity.personHasCin == true ? 1 : 0;
     rgController.text = entity.personRg ?? '';
@@ -670,7 +658,6 @@ class MemberRegistrationViewModel extends ChangeNotifier {
   }
 
   void setSeraCandidato(int? v) {
-    if (isHigherEducation && v == 1 && hasAnotherScholarshipCandidate) return;
     seraCandidato = v;
     notifyListeners();
   }

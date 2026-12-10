@@ -168,9 +168,12 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
     _loadSchools();
   }
 
-  bool get _isHigherEducation =>
-      _presenter.form.educationLevel == EducationLevel.higher ||
-      widget.educationLevel == EducationLevel.higher;
+  // Código pra se um dia o ensino superior aceitar apenas um candidato a bolsa
+  // bool get _isHigherEducation =>
+  //     _presenter.form.educationLevel == EducationLevel.higher ||
+  //     widget.educationLevel == EducationLevel.higher;
+
+  bool get _isHigherEducation => false;
 
   EducationLevel? get _registrationEducationLevel => _isHigherEducation
       ? EducationLevel.higher
@@ -306,15 +309,6 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
       return;
     }
 
-    if (_isHigherEducation && candidates.length > 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppI18n.current.higherEducationSingleCandidateHint),
-        ),
-      );
-      return;
-    }
-
     final acknowledged = await _showCandidateAwarenessDialog();
     if (acknowledged != true || !mounted) return;
 
@@ -330,8 +324,13 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
     if (_candidatesHydrated) return;
     _candidatesHydrated = true;
     if (_presenter.form.candidates.isEmpty) return;
-    _registeredCandidates =
-        _presenter.form.candidates.map((e) => e.toUiMap()).toList();
+
+    bool filled(String? v) => (v ?? '').trim().isNotEmpty;
+
+    _registeredCandidates = _presenter.form.candidates
+        .where((c) => filled(c.schoolId) && filled(c.gradeId))
+        .map((e) => e.toUiMap())
+        .toList();
   }
 
   void _syncRegisteredCandidates() {
@@ -936,9 +935,7 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
   }
 
   Future<void> _openCandidateAddPage() async {
-    final alreadyAdded = _candidateStepKey.currentState?.candidates.length ?? 0;
     if (_missingScholarshipCandidates().isEmpty) return;
-    if (_isHigherEducation && alreadyAdded >= 1) return;
 
     final result = await Navigator.of(context).push<Map<String, dynamic>?>(
       MaterialPageRoute(
