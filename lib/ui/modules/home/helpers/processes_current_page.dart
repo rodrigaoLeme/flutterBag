@@ -197,6 +197,7 @@ class ProcessesCurrentPage extends StatelessWidget {
               announcementId: scholarship.announcementId ??
                   scholarship.processPeriod?.announcementId,
               educationLevel: scholarship.educationLevel,
+              scholarshipType: scholarship.scholarshipType,
             ),
           ),
         )

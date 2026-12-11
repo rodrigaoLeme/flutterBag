@@ -287,3 +287,29 @@ enum ScholarshipProofReference {
     }
   }
 }
+
+enum CourseLevel {
+  earlyChildhood(-1, 'Berçário'),
+  toddlerEducation(0, 'Maternal'),
+  preSchool(1, 'Infantil'),
+  elementarySchool(2, 'Fundamental I'),
+  middleSchool(3, 'Fundamental II'),
+  highSchool(4, 'Médio'),
+  technicalHighSchool(5, 'Médio Técnico'),
+  bachelorDegree(6, 'Bacharelado'),
+  licentiateDegree(7, 'Licenciatura'),
+  technologyDegree(8, 'Tecnólogo');
+
+  const CourseLevel(this.value, this.label);
+  final int value;
+  final String label;
+
+  static CourseLevel? fromValue(int? value) {
+    if (value == null) return null;
+    try {
+      return CourseLevel.values.firstWhere((e) => e.value == value);
+    } catch (_) {
+      return null;
+    }
+  }
+}

@@ -56,6 +56,7 @@ class NewScholarshipRequestPage extends StatefulWidget {
   final int? processYear;
   final String? announcementId;
   final EducationLevel? educationLevel;
+  final ScholarshipType? scholarshipType;
 
   const NewScholarshipRequestPage({
     super.key,
@@ -67,6 +68,7 @@ class NewScholarshipRequestPage extends StatefulWidget {
     this.processYear,
     this.announcementId,
     this.educationLevel,
+    this.scholarshipType,
   });
 
   @override
@@ -168,12 +170,9 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
     _loadSchools();
   }
 
-  // Código pra se um dia o ensino superior aceitar apenas um candidato a bolsa
-  // bool get _isHigherEducation =>
-  //     _presenter.form.educationLevel == EducationLevel.higher ||
-  //     widget.educationLevel == EducationLevel.higher;
-
-  bool get _isHigherEducation => false;
+  bool get _isHigherEducation =>
+      _presenter.form.educationLevel == EducationLevel.higher ||
+      widget.educationLevel == EducationLevel.higher;
 
   EducationLevel? get _registrationEducationLevel => _isHigherEducation
       ? EducationLevel.higher
@@ -945,6 +944,7 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
           processPeriodId: widget.processPeriodId,
           processYear: _processYear,
           isHigherEducation: _isHigherEducation,
+          editalScholarshipType: widget.scholarshipType,
           preferSelfCandidate:
               _isHigherEducation && _presenter.familyMembers.length == 1,
           excludedMemberIds:
@@ -1068,8 +1068,7 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
         final members = _presenter.familyMembers;
         if (members.isEmpty) return false;
         if (!_isHigherEducation) return true;
-        return members.where((member) => member.isCandidate == true).length ==
-            1;
+        return members.any((member) => member.isCandidate == true);
       case 3:
         return _expensesStepKey.currentState?.canAdvanceCurrentSubStep() ??
             false;
@@ -1333,7 +1332,6 @@ class _NewScholarshipRequestPageState extends State<NewScholarshipRequestPage> {
           key: _candidateStepKey,
           schools: _schools,
           processPeriodId: widget.processPeriodId,
-          singleCandidate: _isHigherEducation,
           eligibleMemberIds: _requiredScholarshipCandidates()
               .map((member) => _familyMemberId(member) ?? '')
               .where((id) => id.isNotEmpty)

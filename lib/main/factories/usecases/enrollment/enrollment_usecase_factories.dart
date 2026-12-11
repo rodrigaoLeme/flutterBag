@@ -12,6 +12,7 @@ import '../../../../domain/usecases/documents/upload_proof_document_usecase.dart
 import '../../../../domain/usecases/enrollment/cancel_scholarship_usecase.dart';
 import '../../../../domain/usecases/enrollment/delete_family_member_usecase.dart';
 import '../../../../domain/usecases/enrollment/load_asset_types_usecase.dart';
+import '../../../../domain/usecases/enrollment/load_cancellation_types_usecase.dart';
 import '../../../../domain/usecases/enrollment/load_extra_income_types_usecase.dart';
 import '../../../../domain/usecases/enrollment/load_nationalities_usecase.dart';
 import '../../../../domain/usecases/enrollment/load_occupation_types_usecase.dart';
@@ -40,6 +41,7 @@ import '../../../../infra/repositories/documents/remote_upload_proof_document_us
 import '../../../../infra/repositories/enrollment/remote_cancel_scholarship_usecase.dart';
 import '../../../../infra/repositories/enrollment/remote_delete_family_member_usecase.dart';
 import '../../../../infra/repositories/enrollment/remote_load_asset_types_usecase.dart';
+import '../../../../infra/repositories/enrollment/remote_load_cancellation_types_usecase.dart';
 import '../../../../infra/repositories/enrollment/remote_load_extra_income_types_usecase.dart';
 import '../../../../infra/repositories/enrollment/remote_load_nationalities_usecase.dart';
 import '../../../../infra/repositories/enrollment/remote_load_occupation_types_usecase.dart';
@@ -122,6 +124,11 @@ SaveStep4Usecase makeRemoteSaveStep4() => RemoteSaveStep4Usecase(
 
 SetScholarshipStepUsecase makeRemoteSetScholarshipStep() =>
     RemoteSetScholarshipStepUsecase(
+      httpClient: makeAuthorizeHttpClientDecorator(),
+    );
+
+LoadCancellationTypesUsecase makeRemoteLoadCancellationTypes() =>
+    RemoteLoadCancellationTypesUsecase(
       httpClient: makeAuthorizeHttpClientDecorator(),
     );
 

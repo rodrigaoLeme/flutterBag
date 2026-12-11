@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../domain/entities/academic_course_entity.dart';
+import '../../../../../domain/entities/announcement_enums.dart';
 import '../../../../../domain/entities/enrollment_enums.dart';
 import '../../../../../domain/entities/school_entity.dart';
 import '../../../../../domain/usecases/candidate/load_academic_courses_usecase.dart';
@@ -34,6 +35,7 @@ class CandidateAddPage extends StatefulWidget {
   final String processPeriodId;
   final bool isHigherEducation;
   final bool preferSelfCandidate;
+  final ScholarshipType? editalScholarshipType;
 
   const CandidateAddPage({
     super.key,
@@ -45,6 +47,7 @@ class CandidateAddPage extends StatefulWidget {
     this.preferSelfCandidate = false,
     this.excludedMemberIds = const [],
     this.initialData,
+    this.editalScholarshipType,
   });
 
   @override
@@ -63,6 +66,7 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
   int? _completedGraduation;
   int? _currentlyEnrolledInGraduation;
   int? _highSchoolScholarshipHolder;
+  ScholarshipType? _selectedScholarshipType;
 
   List<SchoolEntity> get _schools => widget.schools;
 
@@ -123,6 +127,11 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
     final data = widget.initialData;
     if (data == null) return;
 
+    final type = ScholarshipType.fromValue(data['scholarshipType'] as int?);
+    if (type == ScholarshipType.cebas || type == ScholarshipType.prouni) {
+      _selectedScholarshipType = type;
+    }
+
     final memberId = data['familyMemberId']?.toString();
     try {
       _selectedMember =
@@ -142,6 +151,32 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
     try {
       _selectedSchool = _schools.firstWhere((s) => s.id == schoolId);
     } catch (_) {}
+  }
+
+  Future<void> _openScholarshipTypeSelector() async {
+    final i18n = AppI18n.current;
+    final options = [ScholarshipType.cebas, ScholarshipType.prouni];
+
+    final selected = await SearchableOptionsBottomSheet.show<ScholarshipType>(
+      context: context,
+      title: i18n.scholarshipTypeLabel,
+      options: options,
+      searchHint: i18n.noticesTermsSearchHint,
+      helperText: i18n.noticesTermsBottomSheetSearchHelp,
+      emptyStateText: i18n.noticesTermsBottomSheetNoResults,
+      closeTooltip: i18n.noticesTermsCloseAction,
+      selectedValue: _selectedScholarshipType,
+      labelBuilder: (t) => t.label,
+      searchTextBuilder: (t) => t.label,
+      showSearchInput: false,
+    );
+
+    if (selected == null) return;
+    setState(() {
+      _selectedScholarshipType = selected;
+      if (selected != ScholarshipType.prouni)
+        _highSchoolScholarshipHolder = null;
+    });
   }
 
   Future<void> _openMemberSelector() async {
@@ -228,14 +263,29 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
       emptyStateText: i18n.noticesTermsBottomSheetNoResults,
       closeTooltip: i18n.noticesTermsCloseAction,
       selectedValue: _selectedCourse,
-      labelBuilder: (c) => c.name ?? '',
+      labelBuilder: (c) =>
+          '${c.name} (${CourseLevel.fromValue(c.courseLevel)?.label ?? ''})',
       showSearchInput: false,
     );
 
     if (selected != null) setState(() => _selectedCourse = selected);
   }
 
+  bool get _needsScholarshipTypeChoice =>
+      widget.editalScholarshipType == ScholarshipType.both;
+
+  ScholarshipType get _effectiveScholarshipType {
+    final edital = widget.editalScholarshipType;
+    if (edital == ScholarshipType.cebas || edital == ScholarshipType.prouni) {
+      return edital!;
+    }
+    return _selectedScholarshipType ?? ScholarshipType.cebas;
+  }
+
+  bool get _isProuni => _effectiveScholarshipType == ScholarshipType.prouni;
+
   bool get _canSave =>
+      (!_needsScholarshipTypeChoice || _selectedScholarshipType != null) &&
       _selectedMember != null &&
       _selectedRelationship != null &&
       _selectedSchool != null &&
@@ -244,7 +294,7 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
       (!widget.isHigherEducation ||
           (_completedGraduation != null &&
               _currentlyEnrolledInGraduation != null &&
-              _highSchoolScholarshipHolder != null));
+              (!_isProuni || _highSchoolScholarshipHolder != null)));
 
   void _saveAndReturn() {
     Navigator.of(context).pop({
@@ -261,7 +311,8 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
       if (widget.isHigherEducation) ...{
         'completedGraduation': _completedGraduation == 1,
         'currentlyEnrolledInGraduation': _currentlyEnrolledInGraduation == 1,
-        'highSchoolScholarshipHolder': _highSchoolScholarshipHolder == 1,
+        if (_isProuni)
+          'highSchoolScholarshipHolder': _highSchoolScholarshipHolder == 1,
       },
     });
   }
@@ -371,6 +422,14 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                    if (_needsScholarshipTypeChoice) ...[
+                      _buildSelectorField(
+                        hint: i18n.scholarshipTypeLabel,
+                        value: _selectedScholarshipType?.label,
+                        onTap: _openScholarshipTypeSelector,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _buildSelectorField(
                       hint: i18n.selectCandidateLabel,
                       value: _selectedMember?.name,
@@ -426,17 +485,18 @@ class _CandidateAddPageState extends State<CandidateAddPage> {
                           () => _currentlyEnrolledInGraduation = value,
                         ),
                       ),
-                      EbolsaRadioGroup<int>(
-                        question: i18n.highSchoolScholarshipHolderQuestion,
-                        options: [
-                          RadioOption(label: i18n.answerNo, value: 0),
-                          RadioOption(label: i18n.answerYes, value: 1),
-                        ],
-                        groupValue: _highSchoolScholarshipHolder,
-                        onChanged: (value) => setState(
-                          () => _highSchoolScholarshipHolder = value,
+                      if (_isProuni)
+                        EbolsaRadioGroup<int>(
+                          question: i18n.highSchoolScholarshipHolderQuestion,
+                          options: [
+                            RadioOption(label: i18n.answerNo, value: 0),
+                            RadioOption(label: i18n.answerYes, value: 1),
+                          ],
+                          groupValue: _highSchoolScholarshipHolder,
+                          onChanged: (value) => setState(
+                            () => _highSchoolScholarshipHolder = value,
+                          ),
                         ),
-                      ),
                     ],
                   ],
                 ),

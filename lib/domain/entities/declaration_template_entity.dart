@@ -20,6 +20,7 @@ class DeclarationTemplateEntity {
         _text(source['label']) ??
         _text(source['fileName']) ??
         _text(source['filename']) ??
+        _text(source['fileTitle']) ??
         _text(source['description']);
 
     return DeclarationTemplateEntity(

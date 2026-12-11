@@ -412,6 +412,7 @@ class _NewScholarshipPageState extends State<NewScholarshipPage> {
                   announcementId: announcement.id,
                   processYear: widget.lockedYear,
                   educationLevel: announcement.educationLevel,
+                  scholarshipType: announcement.scholarshipType,
                 ),
               ),
             );

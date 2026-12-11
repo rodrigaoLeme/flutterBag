@@ -642,10 +642,10 @@ class _MemberRegistrationPageState extends State<MemberRegistrationPage> {
       Navigator.of(context).pop();
       return;
     }
-    if (_currentSubStep == 6) {
+    if (_currentSubStep == 5) {
       final confirmed =
           await MemberRegistrationDialogs.showSummaryBackDialog(context);
-      if (confirmed == true && mounted) _presenter.decrementSubStep();
+      if (confirmed == true && mounted) Navigator.of(context).pop();
       return;
     }
     if (_currentSubStep == 4) _vm.restoreMemberForReview();

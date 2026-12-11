@@ -4,9 +4,12 @@ import 'package:intl/intl.dart';
 import '../../../../../../domain/entities/enrollment_enums.dart';
 import '../../../../../../main/i18n/app_i18n.dart';
 import '../../../../../components/ebolsa_button.dart';
+import '../../../../../components/ebolsa_info_bottom_sheet.dart';
 import '../../../../../components/ebolsa_member_card.dart';
+import '../../../../../components/ebolsa_step_header.dart';
 import '../../../../../helpers/money_formatter.dart';
 import '../../../../../helpers/themes/themes.dart';
+import '../member_registration_sub_step_config.dart';
 import '../member_registration_view_model.dart';
 
 class MemberRegistrationFamilyMembersSubStep extends StatelessWidget {
@@ -71,11 +74,53 @@ class MemberRegistrationFamilyMembersSubStep extends StatelessWidget {
     return total;
   }
 
+  Widget _buildStepHeader(BuildContext context) {
+    final config = memberRegistrationSubStepConfig(4);
+
+    return EbolsaStepHeader(
+      key: ValueKey('member-registration-header-4'),
+      title: config.headerTitle,
+      description: config.headerDescription,
+      descriptionWidget: config.headerDescriptionWidget,
+      trailing: config.showFamilyInfoIcon
+          ? GestureDetector(
+              onTap: () => EbolsaInfoBottomSheet.show(
+                context,
+                iconData: Icons.info_outline,
+                iconColor: AppColors.warning,
+                sections: [
+                  EbolsaInfoSection(
+                    title: AppI18n.current.familyInfoGroupTitle,
+                    description: AppI18n.current.familyInfoGroupDescription,
+                  ),
+                  EbolsaInfoSection(
+                    title: AppI18n.current.familyInfoIncomeTitle,
+                    description: AppI18n.current.familyInfoIncomeDescription,
+                  ),
+                  EbolsaInfoSection(
+                    title: AppI18n.current.familyInfoKinshipTitle,
+                    description: AppI18n.current.familyInfoKinshipDescription,
+                  ),
+                ],
+                closeLabel: AppI18n.current.noticesTermsCloseAction,
+              ),
+              child: const Icon(
+                Icons.info_outline,
+                color: AppColors.warning,
+                size: 24,
+              ),
+            )
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _buildStepHeader(context),
+        const SizedBox(height: 16),
         EbolsaButton(
           height: 48,
           borderRadius: 8,
